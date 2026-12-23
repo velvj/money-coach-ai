@@ -2,7 +2,7 @@
 # Pattern from the uv Docker guide: https://docs.astral.sh/uv/guides/integration/docker/
 
 # ---- Build stage: resolve and install the locked dependencies with uv ----
-FROM python:3.14.11-slim AS build
+FROM python:3.15.3-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -19,7 +19,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
 # ---- Runtime stage: only the virtual environment and the app, as a non-root user ----
-FROM python:3.14.11-slim AS runtime
+FROM python:3.15.3-slim AS runtime
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
