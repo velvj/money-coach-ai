@@ -1,0 +1,32 @@
+# Secrets and keys (never committed; ARCHITECTURE 12.2, ADR-0008)
+.env
+keys/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Terraform state can hold secrets (ADR-0010, Phase 2)
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Local data (uploads, exports when R2 is not used)
+data/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

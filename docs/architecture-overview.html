@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Coach architecture</title>
+<meta name="claude:search" content="A visual overview of the Money Coach app architecture: containers, how a CSV import and a coach question flow through the system, where data lives, safety layers, tracing, the tech stack, the twelve decisions and the verification results. Diagrams drawn like a metro map on a white page. Also called a system design explainer or architecture walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9edf2);--mut:light-dark(#545c66,#9ba5b1);--rule:light-dark(#e2e5e9,#252b34);--panel:light-dark(#f5f7fa,#161b22);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#5c8dff);--amber:#ffb400;--green:light-dark(#00a05a,#2fd48a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:800;margin:0 0 10px}
+h3{font-size:19px;margin:0 0 6px}
+p{max-width:68ch;margin:0 0 12px}
+.lead{font-size:18px;color:var(--mut)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);white-space:nowrap}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--rule)}
+.nav a:hover,.nav a:focus-visible{border-color:var(--blue);outline:none}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.fig b{display:block;font-size:34px;line-height:1;font-weight:800}
+.fig span{font-size:14px;color:var(--mut)}
+.fig.r b{color:var(--red)}.fig.b b{color:var(--blue)}.fig.g b{color:var(--green)}
+figure{margin:18px 0 0}
+figure .scroll{border:1px solid var(--rule);border-radius:14px;background:var(--panel)}
+svg.d{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px;max-width:80ch}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:18px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.alt .card{background:var(--bg)}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.layers{display:grid;gap:8px;margin-top:18px}
+.layer{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:14px;align-items:center;border-radius:12px;padding:14px 16px;background:var(--bg);border:1px solid var(--rule)}
+.layer b{font-size:17px}
+.layer i{font-style:normal;color:var(--mut);font-size:15px}
+.trace{margin-top:18px;border:1px solid var(--rule);border-radius:14px;padding:16px;background:var(--bg)}
+.tr{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:12px;align-items:center;margin:7px 0;font-size:14px}
+.tr .t{position:relative;height:22px}
+.tr .t span{position:absolute;top:0;height:22px;border-radius:6px}
+.note{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:800}
+.adr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin-top:16px;padding:0;list-style:none}
+.adr li{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.adr b{color:var(--blue);margin-right:6px}
+.bars{display:grid;gap:10px;margin-top:16px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 60px;gap:12px;align-items:center}
+.bar .t{height:16px;border-radius:8px;background:var(--rule);overflow:hidden}
+.bar .t span{display:block;height:100%}
+.bar em{font-style:normal;font-weight:800;text-align:right}
+footer{font-size:14px;color:var(--mut)}
+a{color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.layer{grid-template-columns:1fr}.tr{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>How Money Coach works</h1>
+<p class="lead">One Python codebase runs as three programs: an <b>api</b> for the website, a <b>worker</b> for slow jobs, and an <b>mcp</b> tool server for the AI coach. They share one database, talk through Kafka events, and run on your laptop in Docker for ₹0.</p>
+<div class="figs">
+<div class="fig b"><b>7</b><span>containers in 2.5 GB of RAM</span></div>
+<div class="fig r"><b>12</b><span>decisions recorded and accepted</span></div>
+<div class="fig g"><b>187</b><span>PRD requirements traced · verdict GO</span></div>
+<div class="fig"><b>₹0</b><span>Phase 1 cost: local Docker + free tiers</span></div>
+</div>
+<figure>
+<div class="scroll">
+<svg class="d" viewBox="0 0 1000 560" role="img" aria-label="Container diagram: the browser talks to the api; the api writes data and an outbox row to PostgreSQL in one transaction, uses Redis, calls Gemini through the LLM gateway, and calls the internal mcp tool server with a signed pass. The worker reads the outbox, publishes to Kafka, consumes events, and uses R2 and Frankfurter. All three programs send traces to Jaeger.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--red)"/></marker></defs>
+<g font-family="Figtree,system-ui,sans-serif" font-size="13" fill="currentColor">
+<!-- external -->
+<rect x="240" y="30" width="200" height="70" rx="12" fill="none" stroke="currentColor" stroke-dasharray="5 5"/>
+<text x="340" y="60" text-anchor="middle" font-weight="800">Gemini API</text><text x="340" y="80" text-anchor="middle">chat + embeddings</text>
+<rect x="790" y="8" width="190" height="62" rx="12" fill="none" stroke="currentColor" stroke-dasharray="5 5"/>
+<text x="885" y="34" text-anchor="middle" font-weight="800">Cloudflare R2</text><text x="885" y="54" text-anchor="middle">+ Frankfurter FX</text>
+<!-- browser -->
+<rect x="20" y="240" width="150" height="84" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="95" y="275" text-anchor="middle" font-weight="800" font-size="15">Browser</text><text x="95" y="296" text-anchor="middle">React app</text>
+<!-- api -->
+<rect x="240" y="200" width="200" height="150" rx="14" fill="var(--bg)" stroke="var(--blue)" stroke-width="3"/>
+<text x="340" y="232" text-anchor="middle" font-weight="800" font-size="16" fill="var(--blue)">api</text>
+<text x="340" y="254" text-anchor="middle">FastAPI · feature modules</text>
+<text x="340" y="276" text-anchor="middle">AI coach (LangGraph)</text>
+<text x="340" y="298" text-anchor="middle">LLM gateway</text>
+<text x="340" y="320" text-anchor="middle">port 8000</text>
+<!-- mcp -->
+<rect x="240" y="430" width="200" height="96" rx="14" fill="var(--bg)" stroke="var(--amber)" stroke-width="3"/>
+<text x="340" y="462" text-anchor="middle" font-weight="800" font-size="16">mcp server</text>
+<text x="340" y="484" text-anchor="middle">7 tools for agents</text>
+<text x="340" y="506" text-anchor="middle">no public port</text>
+<!-- stores -->
+<rect x="530" y="50" width="200" height="88" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="630" y="82" text-anchor="middle" font-weight="800">PostgreSQL 19 + pgvector</text><text x="630" y="102" text-anchor="middle">money · vectors · outbox</text><text x="630" y="122" text-anchor="middle">agent memory</text>
+<rect x="530" y="180" width="200" height="70" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="630" y="210" text-anchor="middle" font-weight="800">Redis 8.12</text><text x="630" y="230" text-anchor="middle">cache · limits · tokens</text>
+<rect x="530" y="290" width="200" height="70" rx="12" fill="var(--bg)" stroke="var(--red)" stroke-width="3"/>
+<text x="630" y="320" text-anchor="middle" font-weight="800" fill="var(--red)">Kafka 4.4</text><text x="630" y="340" text-anchor="middle">versioned events</text>
+<rect x="530" y="440" width="200" height="70" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="630" y="470" text-anchor="middle" font-weight="800">Jaeger</text><text x="630" y="490" text-anchor="middle">traces you can open</text>
+<!-- worker -->
+<rect x="790" y="280" width="190" height="96" rx="14" fill="var(--bg)" stroke="var(--red)" stroke-width="3"/>
+<text x="885" y="312" text-anchor="middle" font-weight="800" font-size="16" fill="var(--red)">worker</text>
+<text x="885" y="334" text-anchor="middle">outbox relay</text><text x="885" y="356" text-anchor="middle">consumers · schedulers</text>
+<!-- arrows -->
+<line x1="170" y1="282" x2="236" y2="282" stroke="currentColor" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="203" y="270" text-anchor="middle" font-size="12">HTTPS</text>
+<line x1="340" y1="200" x2="340" y2="104" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="332" y="160" font-size="12" text-anchor="end">via gateway</text>
+<path d="M440,230 H490 V94 H526" fill="none" stroke="var(--red)" stroke-width="3" marker-end="url(#ar)"/>
+<text x="484" y="150" font-size="12" fill="var(--red)" text-anchor="end">data + outbox,</text><text x="484" y="165" font-size="12" fill="var(--red)" text-anchor="end">one transaction</text>
+<line x1="440" y1="262" x2="526" y2="226" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="470" y="262" font-size="12">cache</text>
+<line x1="340" y1="350" x2="340" y2="426" stroke="var(--amber)" stroke-width="3" marker-end="url(#a)"/>
+<text x="350" y="386" font-size="12">5-min signed pass</text>
+<line x1="440" y1="478" x2="526" y2="476" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<text x="452" y="530" font-size="12">traces from all 3</text>
+<path d="M730,94 H885 V276" fill="none" stroke="var(--red)" stroke-width="3" marker-end="url(#ar)"/>
+<text x="742" y="86" font-size="12" fill="var(--red)">relay reads outbox</text>
+<line x1="786" y1="325" x2="734" y2="325" stroke="var(--red)" stroke-width="3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="760" y="300" text-anchor="middle" font-size="12" fill="var(--red)">publish /</text><text x="760" y="314" text-anchor="middle" font-size="12" fill="var(--red)">consume</text>
+<path d="M950,280 V74" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="956" y="200" font-size="12">files,</text><text x="956" y="215" font-size="12">rates</text>
+</g>
+</svg>
+</div>
+<figcaption>The red line is the event path: the api saves data and its event together, the worker's relay publishes the event to Kafka, and the worker's consumers react. The amber line is the AI coach calling tools with a short-lived signed pass. The mcp server and the worker are never exposed to the internet.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+<a href="#import">CSV import</a><a href="#coach">AI coach</a><a href="#data">Where data lives</a><a href="#safety">Safety</a><a href="#trace">Tracing</a><a href="#stack">Tech stack</a><a href="#decisions">Decisions</a><a href="#verify">Verification</a><a href="#next">Phase 2</a>
+</div></nav>
+
+<section class="band alt" id="import">
+<div class="wrap">
+<h2>A CSV upload never loses its event</h2>
+<p>Saving data and sending a Kafka event are two separate steps, so a crash between them could lose the event. Money Coach saves the event as a row in an <b>outbox</b> table inside the same database transaction. A relay publishes it a second later, even after a crash.</p>
+<figure>
+<div class="scroll">
+<svg class="d" viewBox="0 0 1000 300" role="img" aria-label="Import flow as a metro line: upload, file stored, job and outbox saved together, relay publishes, Kafka, worker checks and de-duplicates, categorise with rules then AI, rows and event saved together, alerts and search update. A branch goes to the dead-letter list after three failures.">
+<g font-family="Figtree,system-ui,sans-serif" font-size="12.5" fill="currentColor" text-anchor="middle">
+<path d="M40,120 H560 L600,160 H960" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,160 L680,200 V250" fill="none" stroke="var(--mut)" stroke-width="6" stroke-linecap="round"/>
+<g stroke="currentColor" stroke-width="3" fill="var(--bg)">
+<circle cx="40" cy="120" r="11"/><circle cx="150" cy="120" r="11"/><circle cx="270" cy="120" r="14" stroke="var(--red)" stroke-width="5"/><circle cx="390" cy="120" r="11"/><circle cx="500" cy="120" r="11"/><circle cx="640" cy="160" r="11"/><circle cx="760" cy="160" r="11"/><circle cx="870" cy="160" r="14" stroke="var(--red)" stroke-width="5"/><circle cx="960" cy="160" r="11"/><circle cx="680" cy="250" r="9"/>
+</g>
+<text x="40" y="88" font-weight="800">Upload</text><text x="40" y="104">CSV</text>
+<text x="150" y="152">file saved</text><text x="150" y="168">to storage</text>
+<text x="270" y="74" font-weight="800" fill="var(--red)">Job + outbox</text><text x="270" y="90">saved together</text>
+<text x="390" y="152">relay</text><text x="390" y="168">publishes</text>
+<text x="500" y="88" font-weight="800">Kafka</text><text x="500" y="104">event v1</text>
+<text x="640" y="128">worker checks,</text><text x="640" y="144">de-duplicates</text>
+<text x="760" y="128">rules, then AI</text><text x="760" y="144">categorise</text>
+<text x="870" y="206" font-weight="800" fill="var(--red)">Rows + event</text><text x="870" y="222">saved together</text>
+<text x="960" y="128">alerts,</text><text x="960" y="144">search</text>
+<text x="700" y="254" text-anchor="start">dead-letter list</text><text x="700" y="270" text-anchor="start">(after 3 tries)</text>
+</g>
+</svg>
+</div>
+<figcaption>The two thick red stations are the database transactions. The api answers your browser right after the first one ("queued"), and the job card shows progress every 3 seconds.</figcaption>
+</figure>
+<div class="cols">
+<div class="card"><h3>No duplicates</h3><p>The whole file has a fingerprint (SHA-256), and so does each row. Uploading the same statement twice stores it once. A row you deleted won't come back from an overlapping statement.</p></div>
+<div class="card"><h3>Safe to repeat</h3><p>Kafka may deliver a message twice. Each consumer remembers which messages it has handled, so a repeat changes nothing.</p></div>
+<div class="card"><h3>Failures are visible</h3><p>After 3 tries a message goes to a dead-letter topic and the admin "Failed jobs" page. Your job card shows "failed" with the reason.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="coach">
+<div class="wrap">
+<h2>The coach explains; code does the maths</h2>
+<p>Your question passes a safety check, then a router picks one specialist agent. Agents get numbers only from read-only tools that run SQL. Nothing changes your budgets until you click "Apply".</p>
+<figure>
+<div class="scroll">
+<svg class="d" viewBox="0 0 1000 400" role="img" aria-label="Coach flow: question, input guard, router, then one of spending analyst, budget planner or knowledge agent, then output guard, then streamed answer. The input guard can refuse investment advice. Agents call read-only MCP tools with a signed pass. The budget planner's proposal token goes only to the browser card; the user's click calls the confirm endpoint, which sets the budget.">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
+<marker id="bg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--green)"/></marker></defs>
+<g font-family="Figtree,system-ui,sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2">
+<rect x="10" y="60" width="110" height="56" rx="10"/><rect x="160" y="60" width="120" height="56" rx="10" stroke="var(--green)" stroke-width="3"/><rect x="320" y="60" width="110" height="56" rx="10"/>
+<rect x="480" y="10" width="160" height="46" rx="10" stroke="var(--amber)" stroke-width="3"/><rect x="480" y="66" width="160" height="46" rx="10" stroke="var(--amber)" stroke-width="3"/><rect x="480" y="122" width="160" height="46" rx="10" stroke="var(--amber)" stroke-width="3"/>
+<rect x="690" y="60" width="130" height="56" rx="10" stroke="var(--green)" stroke-width="3"/><rect x="860" y="60" width="130" height="56" rx="10"/>
+<rect x="160" y="190" width="120" height="52" rx="10"/>
+<rect x="430" y="250" width="260" height="56" rx="10" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="730" y="250" width="260" height="56" rx="10" stroke="var(--blue)" stroke-width="3"/>
+<rect x="730" y="336" width="260" height="52" rx="10" stroke="var(--blue)" stroke-width="2"/>
+</g>
+<text x="65" y="93" font-weight="800">Your question</text>
+<text x="220" y="86" font-weight="800">Input guard</text><text x="220" y="104">tricks, PII</text>
+<text x="375" y="93" font-weight="800">Router</text>
+<text x="560" y="38">Spending analyst</text><text x="560" y="94">Budget planner</text><text x="560" y="150">Knowledge (RAG)</text>
+<text x="755" y="86" font-weight="800">Output guard</text><text x="755" y="104">schema, no stocks</text>
+<text x="925" y="86" font-weight="800">Answer</text><text x="925" y="104">streams in</text>
+<text x="220" y="212" font-weight="800">Polite refusal</text><text x="220" y="230">"see a SEBI adviser"</text>
+<text x="560" y="274" font-weight="800">mcp read tools</text><text x="560" y="294">numbers from SQL, your data only</text>
+<text x="860" y="274" font-weight="800">"Apply these budgets?" card</text><text x="860" y="294">token reaches the browser only</text>
+<text x="860" y="358" font-weight="800">Your click → confirm</text><text x="860" y="376">only path to set_budget</text>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#b)">
+<line x1="120" y1="88" x2="156" y2="88"/><line x1="280" y1="88" x2="316" y2="88"/>
+<path d="M430,88 H455 V33 H476"/><line x1="430" y1="88" x2="476" y2="89"/><path d="M430,88 H455 V145 H476"/>
+<path d="M640,33 H665 V88 H686"/><line x1="640" y1="89" x2="686" y2="88"/><path d="M640,145 H665 V88"/>
+<line x1="820" y1="88" x2="856" y2="88"/>
+<line x1="220" y1="116" x2="220" y2="186"/>
+<path d="M560,168 V246" stroke-dasharray="5 4"/>
+</g>
+<path d="M640,104 H676 V200 H860 V246" fill="none" stroke="var(--green)" stroke-width="3" marker-end="url(#bg)"/>
+<text x="780" y="192" fill="var(--green)" font-size="12">proposal</text>
+<line x1="860" y1="306" x2="860" y2="332" stroke="var(--blue)" stroke-width="2" marker-end="url(#b)"/>
+<text x="570" y="226" font-size="12" text-anchor="start">5-min signed pass</text>
+</g>
+</svg>
+</div>
+<figcaption>Green boxes are the guardrails. The model never sees the confirmation token, so even a tricked model can't change your budgets. Chat memory lives in Postgres, so follow-up questions work; long chats are summarised so they stay within the free quota. If a knowledge search looks weak, the coach rewrites the question once and searches again before saying "I don't know".</figcaption>
+</figure>
+<div class="cols">
+<div class="card"><h3>Search by meaning and by words</h3><p>Hybrid search runs keyword search and vector search, then merges them with reciprocal rank fusion. Answers cite their source, or say "I don't know".</p></div>
+<div class="card"><h3>One door to Gemini</h3><p>Every model call passes the LLM gateway: fake/recorded/live modes, a shared daily budget, per-user limits, personal-data masking and usage records.</p></div>
+<div class="card"><h3>Measured, not hoped</h3><p>20 golden questions, a categorisation set and a 25–30 query retrieval set (MRR, nDCG). CI fails the build if scores drop.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="data">
+<div class="wrap">
+<h2>Three stores, each with one job</h2>
+<p>Postgres is the source of truth. Redis holds things that can be rebuilt. Kafka carries events between programs.</p>
+<div class="cols">
+<div class="card"><h3><span class="dot" style="background:var(--blue)"></span>PostgreSQL + pgvector</h3>
+<ul><li>Money: transactions (NUMERIC money, DATE dates), categories, budgets, alerts</li><li>Setup: users, templates (JSONB fields), FX rates</li><li>Jobs: imports, exports, outbox, processed messages, dead letters</li><li>AI: document chunks and merchant vectors (768-dim, HNSW), chat threads, agent memory</li><li>Records: LLM usage, guardrail refusals, eval runs, audit log</li></ul></div>
+<div class="card"><h3><span class="dot" style="background:var(--green)"></span>Redis</h3>
+<ul><li>Dashboard cache keyed by your data version, so it's never stale</li><li>Today's exchange rate</li><li>Rate limits and daily quotas</li><li>Logout blacklist, budget confirmation and reset tokens</li><li>Idempotency keys, deleted-user list</li></ul></div>
+<div class="card"><h3><span class="dot" style="background:var(--red)"></span>Kafka topics</h3>
+<ul><li><code>transactions.import_requested</code></li><li><code>transactions.recategorise_requested</code></li><li><code>transactions.changed</code> → alerts, merchant search</li><li><code>exports.requested</code></li><li><code>documents.uploaded</code></li><li>Each with a <code>.dlq</code> partner, kept at most 7 days</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="safety">
+<div class="wrap">
+<h2>Six layers of safety</h2>
+<p>Each layer stops a different kind of mistake or attack, so no single slip leaks data.</p>
+<div class="layers">
+<div class="layer" style="border-left:6px solid var(--blue)"><b>Browser</b><i>Access token in memory, not localStorage · safe Markdown (no raw HTML, no remote images) · Content-Security-Policy</i></div>
+<div class="layer" style="border-left:6px solid var(--blue)"><b>API</b><i>Argon2 passwords · 15-min Ed25519 access token + rotating refresh cookie with theft detection · rate limits · every query filtered by your user ID (others get 404)</i></div>
+<div class="layer" style="border-left:6px solid var(--amber)"><b>AI</b><i>Investment-advice refusal · personal data masked before any model call · CSV text treated as data, not instructions · budget changes only by your click</i></div>
+<div class="layer" style="border-left:6px solid var(--amber)"><b>Tool server</b><i>No public port · trusts only a 5-minute pass · holds only a public key, so it can check passes but never forge them</i></div>
+<div class="layer" style="border-left:6px solid var(--green)"><b>Data</b><i>Admin never sees amounts, descriptions or chats · delete account removes everything, files included · synthetic data only</i></div>
+<div class="layer" style="border-left:6px solid var(--green)"><b>Supply chain</b><i>Public repo with CodeQL, secret scanning + push protection, Dependabot, pip-audit, Trivy · actions pinned to commit SHAs</i></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="trace">
+<div class="wrap">
+<h2>One trace follows a request across programs</h2>
+<p>OpenTelemetry gives every request a trace ID. The outbox stores it with the event, so the worker's work joins the same trace, and you can open it in Jaeger to see where time went.</p>
+<div class="trace" role="img" aria-label="Example trace timeline for a CSV import across api, database, relay, Kafka and worker">
+<div class="tr"><span>api · POST /imports</span><div class="t"><span style="left:0;width:14%;background:var(--blue)"></span></div></div>
+<div class="tr"><span>postgres · job + outbox</span><div class="t"><span style="left:8%;width:5%;background:var(--ink);opacity:.55"></span></div></div>
+<div class="tr"><span>worker · relay publish</span><div class="t"><span style="left:20%;width:4%;background:var(--red)"></span></div></div>
+<div class="tr"><span>worker · import consumer</span><div class="t"><span style="left:25%;width:62%;background:var(--red);opacity:.8"></span></div></div>
+<div class="tr"><span>gemini · categorise batch</span><div class="t"><span style="left:40%;width:30%;background:var(--amber)"></span></div></div>
+<div class="tr"><span>postgres · rows + event</span><div class="t"><span style="left:80%;width:7%;background:var(--ink);opacity:.55"></span></div></div>
+<div class="tr"><span>budget-alerts consumer</span><div class="t"><span style="left:90%;width:8%;background:var(--green)"></span></div></div>
+<p class="note">Example shape only; bar lengths are illustrative, not measured.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="stack">
+<div class="wrap">
+<h2>Tech stack, checked in the registries</h2>
+<p>Every version was read from PyPI, npm, Docker Hub, nodejs.org or endoflife.date on 15 Dec 2026, and re-checked the same day with no changes.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Layer</th><th>Choice</th><th>Version</th><th>Why</th></tr></thead>
+<tbody id="stk"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="decisions">
+<div class="wrap">
+<h2>Twelve decisions, all accepted</h2>
+<ul class="adr" id="adr"></ul>
+</div>
+</section>
+
+<section class="band" id="verify">
+<div class="wrap">
+<h2>Verified against all 187 PRD requirements</h2>
+<p>Five independent audits traced every feature, rule, screen and journey to the design and went deeper each time, from missing features down to race conditions and test determinism. Every gap they found is fixed, and each fix was checked against an official source first. The final targeted check confirmed all fixes with no contradictions left: <b>GO</b>.</p>
+<div class="bars" id="bars"></div>
+<div class="cols">
+<div class="card"><h3>Biggest fix</h3><p>The budget confirmation token could have reached the AI model, letting a tricked model set budgets. Now only your click can.</p></div>
+<div class="card"><h3>Other must-fixes</h3><p>Sample-data endpoint and seed command; a dead-letters table; a refusal log; one writer for LLM usage; thread history; category delete; per-date display currency; background re-categorise.</p></div>
+<div class="card"><h3>Still to prove on day 1</h3><p>aiokafka with Kafka 4.4; R2 through aioboto3; <code>gemini-embedding-001</code> in LangChain; real container memory with <code>docker stats</code>.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="next">
+<div class="wrap">
+<h2>Phase 2, in order</h2>
+<p>About 88.5 hours of Phase 1 work comes first (73.5 h from the PRD, 9.5 h of accepted review items and 5.5 h of database design), plus six added AI techniques (reranking, self-correcting search, long chats, model routing, semantic cache, memory across chats), which aren't estimated yet. Then:</p>
+<ul class="adr" id="p2"></ul>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">
+<p>Source: <code>D:\Info_Mind_AI\docs\ARCHITECTURE.md</code> v1.5, <code>PRD.md</code> v1.7 and ADRs 0001–0012, 17 Dec 2026. Repo: <code>money-coach</code> (public). No code has been written yet.</p>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stack=[
+['Frontend','React + TypeScript + Vite','19.3.1 · 6.0.3 · 8.4.3','TypeScript 6 because the linter caps below 6.1'],
+['UI state','Redux Toolkit + RTK Query','2.16.0','API hooks generated from the backend schema'],
+['Styling, forms','Tailwind · React Hook Form + Zod','4.3.5 · 7.93.0 · 4.6.7',''],
+['Backend','Python + FastAPI','3.14.11 · 0.168.1','3.15 blocks onnxruntime and presidio'],
+['Database','PostgreSQL + pgvector','19.0 + 1.0.0','Money and vectors in one database'],
+['DB access','SQLAlchemy + Alembic + psycopg 3','2.1.10 · 1.20.1 · 3.3.10','One driver, also used by agent memory'],
+['Cache','Redis','8.12.2',''],
+['Events','Kafka (native image) + aiokafka','4.4.0 · 0.15.0','Smoke test on day 1'],
+['AI','LangChain · LangGraph · Gemini','1.7.0 · 1.3.3 · free tier','gemini-embedding-001 at 768 dims'],
+['Tools','MCP Python SDK','2.3.0','Streamable HTTP, internal only'],
+['Auth','PyJWT (Ed25519) + pwdlib (Argon2)','2.15.1 · 0.4.2','One key per token type'],
+['Observability','OpenTelemetry + Jaeger + LangSmith','1.46.1 · 2.23.0','Trace survives the outbox'],
+['Tests and CI','pytest · Vitest · GitHub Actions','9.2.0 · 5.1.2','Scanners on a public repo'],
+['Runtime','Node.js LTS · uv','26.15.0 · 0.13.15','']];
+document.getElementById('stk').innerHTML=stack.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+const adr=[['0001','One codebase, three programs: api, worker, mcp'],['0002','Transactional outbox, so no event is lost'],['0003','psycopg 3 as the only Postgres driver'],['0004','aiokafka, proven against Kafka 4.4 on day 1'],['0005','Python 3.14.11, PostgreSQL 19, TypeScript 6.0.3'],['0006','OpenTelemetry tracing with Jaeger'],['0007','Versioned CloudEvents with contract tests'],['0008','A separate Ed25519 key per token type'],['0009','CI supply-chain security on a public repo'],['0010','Terraform for the Phase 2 cloud setup'],['0011','The database itself keeps users apart, with limited roles'],['0012','Database conventions: rounding, edit conflicts, schemas']];
+document.getElementById('adr').innerHTML=adr.map(a=>'<li><b>'+a[0]+'</b>'+esc(a[1])+'</li>').join('');
+const bars=[['Covered at first',134,'var(--blue)'],['Partly covered',44,'var(--amber)'],['Not covered',9,'var(--red)'],['Covered in v1.1',187,'var(--green)']];
+document.getElementById('bars').innerHTML=bars.map(b=>'<div class="bar"><span>'+esc(b[0])+'</span><div class="t"><span style="width:'+(b[1]/187*100).toFixed(1)+'%;background:'+b[2]+'"></span></div><em>'+b[1]+'</em></div>').join('');
+const p2=[['1','Playwright end-to-end test'],['2','Prometheus metrics'],['3','Sentry error tracking'],['4','Testcontainers'],['5','promptfoo red-team run'],['+','Load balancer (nginx, 2 api copies) and load test'],['+','Azure + Cloudflare deploy with Terraform']];
+document.getElementById('p2').innerHTML=p2.map(a=>'<li><b>'+a[0]+'</b>'+esc(a[1])+'</li>').join('');
+}
+</script>
+</body>
+</html>

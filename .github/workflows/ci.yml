@@ -1,0 +1,97 @@
+# Minimal CI (BUILD_PLAN Stage 0, brick 0.7). It grows with each brick; F19 (brick 5.2) adds integration,
+# evals, Trivy, pip-audit and npm audit. Rules from ADR-0009: least-privilege permissions, every action
+# pinned to a full commit SHA (version in the comment; Dependabot keeps them current).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg18        # same image as docker-compose.yml (ADR-0005, amended)
+        env:
+          POSTGRES_PASSWORD: ci-superuser-only      # throwaway values: a CI database that is thrown away
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8.12.2-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      APP_ENV: test
+      LLM_MODE: fake
+      DB_HOST: localhost
+      MC_OWNER_PW: ci-owner
+      MC_APP_PW: ci-app
+      MC_MCP_PW: ci-mcp
+      MC_JOBS_PW: ci-jobs
+      MC_READONLY_PW: ci-readonly
+      REDIS_URL: redis://localhost:6379/0
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14.11"
+          enable-cache: true
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Bootstrap the database (DB_DESIGN 3.1; service containers can't mount init scripts)
+        env:
+          PGPASSWORD: ci-superuser-only
+        run: >-
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1
+          -v mc_owner_pw="$MC_OWNER_PW" -v mc_app_pw="$MC_APP_PW" -v mc_mcp_pw="$MC_MCP_PW"
+          -v mc_jobs_pw="$MC_JOBS_PW" -v mc_readonly_pw="$MC_READONLY_PW"
+          -f ../db/bootstrap.sql
+      - name: Migration round-trip (DB_DESIGN 13)
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run mypy
+      - name: Tests (integration tests need Kafka and run in F19's integration job)
+        run: uv run pytest -m "not integration"
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"                   # ADR-0005 (CVE-2026-143945 fixed in 26.15.1)
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
