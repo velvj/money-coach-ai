@@ -6,7 +6,7 @@ requires-python = ">=3.14,<3.15"
 # Versions pinned from ARCHITECTURE section 3.2. Packages arrive with the feature that needs them.
 dependencies = [
     "fastapi==0.168.1",
-    "uvicorn==0.57.0",
+    "uvicorn==0.58.0",
     "uvloop==0.24.0; sys_platform != 'win32'",   # uvloop has no Windows build; the containers are Linux
     "httptools",
     "pydantic==2.14.4",
