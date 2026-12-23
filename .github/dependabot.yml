@@ -1,19 +1,39 @@
 # ADR-0009: version and security updates for every package manager the project uses.
+# Branch flow (CLAUDE.md): version-update PRs go to `dev`, never straight to `main`.
+# GitHub docs: with `target-branch` set, security-update PRs still go to the default branch (`main`); treat
+# one as a hotfix (merge to main, then merge main back into dev).
+# Dependabot reads this file from the default branch only, so a change here works once it reaches `main`.
+# Version caps below come from ADR-0005; lift them only when that ADR changes.
 version: 2
 updates:
   - package-ecosystem: uv
     directory: /backend
+    target-branch: dev
     schedule:
       interval: weekly
+
   - package-ecosystem: npm
     directory: /frontend
+    target-branch: dev
     schedule:
       interval: weekly
-  - package-ecosystem: github-actions      # keeps the pinned commit SHAs in .github/workflows current
+    ignore:
+      # ADR-0005: typescript-eslint requires typescript <6.1.0, so only 6.0.x patches.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+
+  - package-ecosystem: github-actions   # keeps the pinned commit SHAs in .github/workflows current
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
-  - package-ecosystem: docker              # the python base image in the Dockerfile
+
+  - package-ecosystem: docker           # the python base image in the Dockerfile
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
+    ignore:
+      # ADR-0005: Python 3.15 blocks onnxruntime and presidio-analyzer, so only 3.14.x patches.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
