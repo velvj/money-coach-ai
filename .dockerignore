@@ -1,0 +1,14 @@
+# ARCHITECTURE 12.2: keep secrets, local state and tests out of the image
+.env
+keys/
+**/.venv
+**/node_modules
+data/
+backend/tests/
+frontend/
+docs/
+.git/
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache

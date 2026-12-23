@@ -1,0 +1,19 @@
+# ADR-0009: version and security updates for every package manager the project uses.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions      # keeps the pinned commit SHAs in .github/workflows current
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker              # the python base image in the Dockerfile
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Coach database design</title>
+<meta name="claude:search" content="A visual, step-by-step overview of the Money Coach PostgreSQL database design: a map of all 34 tables in four schemas, setup order, how row-level security keeps each user's data private, database roles, every table explained with an everyday example, how a money write flows, retention, scale and review results. Metro-map style diagrams on a white page. Also called a database schema explainer or ER overview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9edf2);--mut:light-dark(#545c66,#9ba5b1);--rule:light-dark(#e2e5e9,#252b34);--panel:light-dark(#f5f7fa,#161b22);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#5c8dff);--amber:light-dark(#b97f00,#ffb400);--green:light-dark(#00a05a,#2fd48a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:800;margin:0 0 10px}
+h3{font-size:19px;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:18px;color:var(--mut)}
+.step{display:inline-block;font-weight:800;color:var(--red);font-size:15px;margin-bottom:6px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);white-space:nowrap}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--rule)}
+.nav a:hover,.nav a:focus-visible{border-color:var(--blue);outline:none}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.fig b{display:block;font-size:34px;line-height:1;font-weight:800}
+.fig span{font-size:14px;color:var(--mut)}
+.fig.r b{color:var(--red)}.fig.b b{color:var(--blue)}.fig.g b{color:var(--green)}.fig.a b{color:var(--amber)}
+.warn{border:2px solid var(--amber);border-radius:12px;padding:12px 16px;margin:0 0 18px;max-width:900px}
+figure{margin:18px 0 0}
+figure .scroll{border:1px solid var(--rule);border-radius:14px;background:var(--panel)}
+svg.d{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px;max-width:84ch}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:18px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.card p:last-child{margin-bottom:0}
+.layers{display:grid;gap:8px;margin-top:18px}
+.layer{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:14px;align-items:center;border-radius:12px;padding:14px 16px;background:var(--bg);border:1px solid var(--rule)}
+.layer b{font-size:17px}
+.layer i{font-style:normal;color:var(--mut);font-size:15px}
+.note{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--bg)}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:800}
+td code{font-size:14px;font-weight:600}
+.tgrp{margin-top:26px}
+.tgrp h3{display:flex;align-items:center;gap:10px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px}
+.adr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin-top:16px;padding:0;list-style:none}
+.adr li{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.adr b{color:var(--blue);margin-right:6px}
+.adr li.o b{color:var(--red)}
+.bars{display:grid;gap:10px;margin-top:16px}
+.bar{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) minmax(0,110px);gap:12px;align-items:center}
+.bar .t{height:16px;border-radius:8px;background:var(--rule);overflow:hidden}
+.bar .t span{display:block;height:100%;background:var(--blue)}
+.bar em{font-style:normal;font-weight:800;text-align:right}
+.rev{display:grid;gap:10px;margin-top:16px;padding:0;list-style:none}
+.rev li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px;border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.rev li.todo{border:2px solid var(--amber)}
+footer{font-size:14px;color:var(--mut)}
+a{color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.layer,.rev li{grid-template-columns:1fr}.bar{grid-template-columns:minmax(0,1fr) 80px}.bar .t{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>How Money Coach stores your data</h1>
+<p class="lead">One PostgreSQL 19 database with four groups of tables: <b>auth</b> (who you are), <b>money</b> (your finances), <b>ai</b> (the coach) and <b>ops</b> (background plumbing). The database itself makes sure each person only ever sees their own rows.</p>
+<div class="figs">
+<div class="fig b"><b>34</b><span>tables: 29 ours, 4 LangGraph memory, 1 Alembic</span></div>
+<div class="fig r"><b>18</b><span>tables locked to their owner by row-level security</span></div>
+<div class="fig g"><b>33</b><span>foreign keys, every one indexed</span></div>
+<div class="fig a"><b>4</b><span>review rounds; every confirmed gap fixed on paper</span></div>
+</div>
+<p class="warn"><b>Status: design complete on paper, not yet run.</b> None of the SQL has been executed on a real database. The next proof is running it in a throwaway <code>pgvector/pgvector:1.0.0-pg19</code> container (section 10).</p>
+<figure>
+<div class="scroll">
+<svg class="d" viewBox="0 0 1000 620" role="img" aria-label="Map of all tables in four schemas. auth holds users, refresh tokens and deleted users. money holds 13 tables including transactions, categories, budgets and alerts. ai holds 9 tables plus 4 LangGraph checkpoint tables. ops holds outbox, processed messages, dead letters, audit log and Alembic's version table. A red line from users reaches the money and ai groups: every user row carries user_id and is deleted with the user.">
+<g font-family="Figtree,system-ui,sans-serif" font-size="13" fill="currentColor">
+<path d="M145,84 V22 H865 V40" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254,100 H290" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+<text x="505" y="15" text-anchor="middle" font-size="12.5" fill="var(--red)" font-weight="600">user_id on every user-owned row · deleting the user deletes them all</text>
+
+<rect x="20" y="40" width="250" height="200" rx="14" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
+<text x="36" y="68" font-weight="800" font-size="16" fill="var(--blue)">auth · who you are</text>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.5">
+<rect x="36" y="84" width="218" height="32" rx="8" stroke="var(--blue)" stroke-width="3"/>
+<rect x="36" y="130" width="218" height="32" rx="8"/>
+<rect x="36" y="176" width="218" height="32" rx="8" stroke-dasharray="5 4"/>
+</g>
+<text x="48" y="105" font-weight="800">users</text>
+<text x="48" y="151">refresh_tokens</text>
+<text x="48" y="197">deleted_users</text>
+
+<rect x="20" y="260" width="250" height="340" rx="14" fill="var(--bg)" stroke="var(--amber)" stroke-width="2"/>
+<text x="36" y="288" font-weight="800" font-size="16" fill="var(--amber)">ops · plumbing</text>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4">
+<rect x="36" y="304" width="218" height="32" rx="8"/>
+<rect x="36" y="350" width="218" height="32" rx="8"/>
+<rect x="36" y="396" width="218" height="32" rx="8"/>
+<rect x="36" y="442" width="218" height="32" rx="8"/>
+<rect x="36" y="508" width="218" height="32" rx="8" stroke="var(--mut)"/>
+</g>
+<text x="48" y="325">outbox</text>
+<text x="48" y="371">processed_messages</text>
+<text x="48" y="417">dead_letters</text>
+<text x="48" y="463">audit_log</text>
+<text x="48" y="529" fill="var(--mut)">alembic_version</text>
+<text x="48" y="560" font-size="12" fill="var(--mut)">made by Alembic, tracks</text>
+<text x="48" y="576" font-size="12" fill="var(--mut)">which migrations ran</text>
+
+<rect x="290" y="40" width="440" height="560" rx="14" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+<text x="306" y="68" font-weight="800" font-size="16" fill="var(--red)">money · your finances</text>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.5">
+<rect x="306" y="84" width="206" height="32" rx="8"/>
+<rect x="306" y="130" width="206" height="32" rx="8"/>
+<rect x="306" y="176" width="206" height="32" rx="8"/>
+<rect x="306" y="222" width="206" height="32" rx="8" stroke="var(--red)" stroke-width="3"/>
+<rect x="306" y="268" width="206" height="32" rx="8"/>
+<rect x="306" y="314" width="206" height="32" rx="8"/>
+<rect x="306" y="360" width="206" height="32" rx="8"/>
+<rect x="522" y="84" width="192" height="32" rx="8"/>
+<rect x="522" y="130" width="192" height="32" rx="8"/>
+<rect x="522" y="176" width="192" height="32" rx="8"/>
+<rect x="522" y="222" width="192" height="32" rx="8"/>
+<rect x="522" y="268" width="192" height="32" rx="8"/>
+<rect x="522" y="314" width="192" height="32" rx="8" stroke-dasharray="5 4"/>
+</g>
+<text x="318" y="105">data_versions</text>
+<text x="318" y="151">templates</text>
+<text x="318" y="197">categories</text>
+<text x="318" y="243" font-weight="800">transactions</text>
+<text x="318" y="289">deleted_fingerprints</text>
+<text x="318" y="335">user_rules</text>
+<text x="318" y="381">merchant_category_cache</text>
+<text x="534" y="105">import_jobs</text>
+<text x="534" y="151">export_jobs</text>
+<text x="534" y="197">budgets</text>
+<text x="534" y="243">alerts</text>
+<text x="534" y="289">notifications</text>
+<text x="534" y="335">fx_rates (shared)</text>
+
+<rect x="306" y="412" width="408" height="172" rx="10" fill="var(--panel)" stroke="var(--red)" stroke-width="1.5"/>
+<text x="322" y="436" font-weight="800">One row of transactions</text>
+<g font-size="12.5">
+<text x="322" y="462">id: uuidv7, time-ordered</text>
+<text x="322" y="486">user_id + category_id</text>
+<text x="322" y="510">type: 5 kinds</text>
+<text x="322" y="534">txn_date (date only)</text>
+<text x="322" y="558">original amount + currency</text>
+<text x="522" y="462">fx_rate + rate date</text>
+<text x="522" y="486">base_amount, rounded once</text>
+<text x="522" y="510">status: posted or pending</text>
+<text x="522" y="534">fingerprint: no duplicates</text>
+<text x="522" y="558">row_version: edit check</text>
+</g>
+
+<rect x="750" y="40" width="230" height="560" rx="14" fill="var(--bg)" stroke="var(--green)" stroke-width="2"/>
+<text x="766" y="68" font-weight="800" font-size="16" fill="var(--green)">ai · the coach</text>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.5">
+<rect x="766" y="84" width="198" height="32" rx="8"/>
+<rect x="766" y="130" width="198" height="32" rx="8"/>
+<rect x="766" y="176" width="198" height="32" rx="8"/>
+<rect x="766" y="222" width="198" height="32" rx="8"/>
+<rect x="766" y="268" width="198" height="32" rx="8" stroke-dasharray="5 4"/>
+<rect x="766" y="314" width="198" height="32" rx="8" stroke-dasharray="5 4"/>
+<rect x="766" y="360" width="198" height="32" rx="8" stroke-dasharray="5 4"/>
+<rect x="766" y="406" width="198" height="32" rx="8" stroke-dasharray="5 4"/>
+<rect x="766" y="452" width="198" height="32" rx="8" stroke-dasharray="5 4"/>
+<rect x="766" y="510" width="198" height="54" rx="8" stroke="var(--mut)" stroke-dasharray="5 4"/>
+</g>
+<text x="778" y="105">chat_threads</text>
+<text x="778" y="151">chat_messages</text>
+<text x="778" y="197">user_memories</text>
+<text x="778" y="243">merchant_embeddings</text>
+<text x="778" y="289">knowledge_docs</text>
+<text x="778" y="335">doc_chunks</text>
+<text x="778" y="381">eval_runs</text>
+<text x="778" y="427">llm_usage</text>
+<text x="778" y="473">guardrail_events</text>
+<text x="778" y="532" fill="var(--mut)">4 checkpoint tables</text>
+<text x="778" y="552" font-size="12" fill="var(--mut)">LangGraph chat memory</text>
+</g>
+</svg>
+</div>
+<figcaption>Solid box: row-level security is on, so only the owner's rows are visible. Dashed box: a shared or system table, protected by role permissions instead. The red line is <code>user_id</code>: delete a user and every row on that line goes with them.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+<a href="#setup">1 Setup</a><a href="#privacy">2 Privacy</a><a href="#roles">3 Roles</a><a href="#tables">4 Tables</a><a href="#write">5 A write</a><a href="#money">6 Money maths</a><a href="#rules">7 Decisions</a><a href="#life">8 Retention</a><a href="#scale">9 Scale</a><a href="#checks">10 Checks</a>
+</div></nav>
+
+<section class="band alt" id="setup">
+<div class="wrap">
+<span class="step">Step 1</span>
+<h2>The database is built in four ordered steps</h2>
+<p>Some steps need the all-powerful superuser and the rest must not, so the setup is split. Each later step relies on what the earlier one made.</p>
+<figure>
+<div class="scroll">
+<svg class="d" viewBox="0 0 1000 220" role="img" aria-label="Setup line: bootstrap.sql as superuser once, then Alembic migration 0001 as mc_owner, then LangGraph setup on an autocommit connection, then checkpoint grants and seed data, then the app runs as limited roles.">
+<g font-family="Figtree,system-ui,sans-serif" font-size="12.5" fill="currentColor" text-anchor="middle">
+<path d="M80,110 H920" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"/>
+<g stroke="currentColor" stroke-width="3" fill="var(--bg)">
+<circle cx="80" cy="110" r="14" stroke="var(--red)" stroke-width="5"/><circle cx="290" cy="110" r="12"/><circle cx="500" cy="110" r="12"/><circle cx="710" cy="110" r="12"/><circle cx="920" cy="110" r="14" stroke="var(--green)" stroke-width="5"/>
+</g>
+<text x="80" y="62" font-weight="800" fill="var(--red)">bootstrap.sql</text><text x="80" y="78">superuser, once</text>
+<text x="80" y="148">6 roles, database,</text><text x="80" y="164">ext + ops schemas,</text><text x="80" y="180">pgvector extension</text>
+<text x="290" y="62" font-weight="800">Alembic 0001</text><text x="290" y="78">as mc_owner</text>
+<text x="290" y="148">schemas, 29 tables,</text><text x="290" y="164">indexes, RLS, policies,</text><text x="290" y="180">functions, grants</text>
+<text x="500" y="62" font-weight="800">LangGraph setup()</text><text x="500" y="78">autocommit</text>
+<text x="500" y="148">4 checkpoint tables</text><text x="500" y="164">in schema ai</text>
+<text x="710" y="62" font-weight="800">Grants + seeds</text><text x="710" y="78">deploy step</text>
+<text x="710" y="148">checkpoint grants;</text><text x="710" y="164">admin + test users</text>
+<text x="920" y="62" font-weight="800" fill="var(--green)">App runs</text><text x="920" y="78">limited roles</text>
+<text x="920" y="148">mc_app, mc_mcp,</text><text x="920" y="164">mc_jobs</text>
+</g>
+</svg>
+</div>
+<figcaption>Why the superuser step: pgvector is not a "trusted" extension, and only a superuser can create roles that skip row-level security (PostgreSQL CREATE ROLE docs). Schema <code>ops</code> is made here because Alembic writes its own version table into it before migration 0001 runs.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="privacy">
+<div class="wrap">
+<span class="step">Step 2</span>
+<h2>Every query is filtered to one person by the database itself</h2>
+<p>The first statement in every request, event or tool call sets who the user is, for that transaction only. A row-level security (RLS) policy then adds <code>user_id = that user</code> to every query, even one the code wrote without a filter.</p>
+<figure>
+<div class="scroll">
+<svg class="d" viewBox="0 0 1000 360" role="img" aria-label="Priya's request: login token checked, the transaction sets app.user_id to Priya, the query runs, and the policy adds user_id equals Priya. Of four rows in the table, Priya's two are returned and Rahul's two are never visible.">
+<g font-family="Figtree,system-ui,sans-serif" font-size="12.5" fill="currentColor" text-anchor="middle">
+<path d="M70,80 H880" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round"/>
+<g stroke="currentColor" stroke-width="3" fill="var(--bg)">
+<circle cx="70" cy="80" r="11"/><circle cx="270" cy="80" r="11"/><circle cx="480" cy="80" r="14" stroke="var(--red)" stroke-width="5"/><circle cx="680" cy="80" r="11"/><circle cx="880" cy="80" r="14" stroke="var(--red)" stroke-width="5"/>
+</g>
+<text x="70" y="44" font-weight="800">Priya's request</text><text x="70" y="118">with login token</text>
+<text x="270" y="44" font-weight="800">api checks token</text><text x="270" y="118">Ed25519 signature</text>
+<text x="480" y="44" font-weight="800" fill="var(--red)">Set the user</text><text x="480" y="118">app.user_id = Priya,</text><text x="480" y="134">this transaction only</text>
+<text x="680" y="44" font-weight="800">Query runs</text><text x="680" y="118">SELECT … FROM</text><text x="680" y="134">money.transactions</text>
+<text x="880" y="44" font-weight="800" fill="var(--red)">Policy adds filter</text><text x="880" y="118">user_id = Priya</text>
+</g>
+<g font-family="Figtree,system-ui,sans-serif" font-size="13" fill="currentColor">
+<rect x="250" y="170" width="720" height="170" rx="12" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+<text x="270" y="196" font-weight="800">money.transactions</text>
+<text x="270" y="224" font-weight="600" fill="var(--mut)">owner</text><text x="400" y="224" font-weight="600" fill="var(--mut)">merchant</text><text x="580" y="224" font-weight="600" fill="var(--mut)">base amount</text><text x="760" y="224" font-weight="600" fill="var(--mut)">result</text>
+<text x="270" y="254">Priya</text><text x="400" y="254">Swiggy</text><text x="580" y="254">₹450.00</text><text x="760" y="254" font-weight="800" fill="var(--green)">returned</text>
+<g opacity=".4"><text x="270" y="282">Rahul</text><text x="400" y="282">Uber</text><text x="580" y="282">₹1,200.00</text><text x="760" y="282" font-weight="800">never visible</text></g>
+<text x="270" y="310">Priya</text><text x="400" y="310">Netflix</text><text x="580" y="310">₹1,682.40</text><text x="760" y="310" font-weight="800" fill="var(--green)">returned</text>
+<g opacity=".4"><text x="270" y="334">Rahul</text><text x="400" y="334">Zomato</text><text x="580" y="334">₹300.00</text><text x="760" y="334" font-weight="800">never visible</text></g>
+<text x="30" y="200" font-weight="800" fill="var(--red)">Fails closed</text>
+<text x="30" y="222">No user set?</text>
+<text x="30" y="242">The policy matches</text>
+<text x="30" y="262">nothing: 0 rows.</text>
+</g>
+</svg>
+</div>
+<figcaption>Example rows. <code>(SELECT app.current_user_id())</code> in the policy runs once per query, not once per row, so the filter stays cheap (Supabase rule "security-rls-performance").</figcaption>
+</figure>
+<div class="layers">
+<div class="layer"><b>1 · App filter</b><i>Repositories still write <code>WHERE user_id = …</code>, so queries are clear and use the indexes.</i></div>
+<div class="layer"><b>2 · Composite foreign keys</b><i><code>(user_id, category_id)</code> must match a category with the same owner, so a transaction can never point at someone else's category.</i></div>
+<div class="layer"><b>3 · Row-level security</b><i>ENABLE + FORCE on 18 tables. Even the table owner is filtered. A CI check fails if any user table lacks it or has no policy.</i></div>
+<div class="layer"><b>4 · Least-privilege roles</b><i>Each program connects as a role with only the rights it needs (Step 3). The app never connects as the owner.</i></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="roles">
+<div class="wrap">
+<span class="step">Step 3</span>
+<h2>Six roles, each with one job</h2>
+<p>Three roles cover everyday work under RLS. Three privileged roles skip RLS, each for a narrow reason you approved (choice A).</p>
+<div class="scroll" style="margin-top:16px">
+<table class="stack">
+<thead><tr><th>Role</th><th>Can log in</th><th>Used by</th><th>Skips RLS?</th><th>Why it exists</th></tr></thead>
+<tbody>
+<tr><td><code>mc_app</code></td><td>Yes</td><td>api, worker consumers, outbox relay</td><td>No</td><td>Normal reads and writes for the logged-in user</td></tr>
+<tr><td><code>mc_mcp</code></td><td>Yes</td><td>MCP tool server</td><td>No</td><td>Coach tools: read money data, set a budget after you confirm. Cannot read emails or password hashes</td></tr>
+<tr><td><code>mc_readonly</code></td><td>Yes</td><td>The owner, debugging in psql</td><td>No</td><td>Look at one user's rows after setting that user; cannot change anything</td></tr>
+<tr><td><code>mc_owner</code></td><td>Yes</td><td>Alembic migrations, backfills</td><td>Yes</td><td>Owns every table. Never used by the running app</td></tr>
+<tr><td><code>mc_jobs</code></td><td>Yes</td><td>Scheduled jobs</td><td>Yes</td><td>Cross-user clean-up, exchange-rate retries and embedding catch-up, with narrow grants only</td></tr>
+<tr><td><code>mc_definer</code></td><td>No</td><td>Owns 3 lookup functions</td><td>Yes</td><td>Login, token refresh and admin counts run before a user is known. Reads 3 tables, nothing else</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note" style="margin-top:10px">Connections: 13 in total across all programs, a starting point to measure (Supabase "conn-pooling" formula; PostgreSQL's default limit is 100).</p>
+</div>
+</section>
+
+<section class="band" id="tables">
+<div class="wrap">
+<span class="step">Step 4</span>
+<h2>Every table, in plain words</h2>
+<p>29 tables come from our own migration. LangGraph adds 4 for the coach's memory and Alembic adds 1 to track migrations. Examples use a sample user, Priya.</p>
+<div id="groups"></div>
+</div>
+</section>
+
+<section class="band alt" id="write">
+<div class="wrap">
+<span class="step">Step 5</span>
+<h2>A money change and its event are saved together, or not at all</h2>
+<p>When Priya adds an expense, three rows change in one database transaction. Only after it commits does anything else hear about it, so a crash can never save the expense but lose the event.</p>
+<figure>
+<div class="scroll">
+<svg class="d" viewBox="0 0 1000 300" role="img" aria-label="One transaction saves the transaction row, the outbox event and bumps data_versions from 41 to 42. After commit, the relay sends the event to Kafka, the budget-alerts consumer checks spend, and an alert is saved once with a notification. A branch shows the dashboard cache key changing to version 42.">
+<g font-family="Figtree,system-ui,sans-serif" font-size="12.5" fill="currentColor" text-anchor="middle">
+<rect x="24" y="40" width="380" height="150" rx="14" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="214" y="30" font-weight="800" fill="var(--red)">one database transaction: all or nothing</text>
+<path d="M80,110 H950" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round"/>
+<path d="M340,110 V250 H560" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="currentColor" stroke-width="3" fill="var(--bg)">
+<circle cx="80" cy="110" r="11"/><circle cx="210" cy="110" r="11"/><circle cx="340" cy="110" r="14" stroke="var(--red)" stroke-width="5"/><circle cx="500" cy="110" r="11"/><circle cx="630" cy="110" r="11"/><circle cx="770" cy="110" r="11"/><circle cx="910" cy="110" r="14" stroke="var(--red)" stroke-width="5"/><circle cx="560" cy="250" r="10"/>
+</g>
+<text x="80" y="76" font-weight="800">1 · Save row</text><text x="80" y="148">transactions</text>
+<text x="210" y="76" font-weight="800">2 · Save event</text><text x="210" y="148">ops.outbox</text>
+<text x="340" y="76" font-weight="800" fill="var(--red)">3 · Bump version</text><text x="340" y="93">41 → 42, done last</text>
+<text x="500" y="76" font-weight="800">Relay</text><text x="500" y="148">reads, sends,</text><text x="500" y="164">marks published</text>
+<text x="630" y="76" font-weight="800">Kafka</text><text x="630" y="148">keyed by user</text>
+<text x="770" y="76" font-weight="800">budget-alerts</text><text x="770" y="148">checks spend</text>
+<text x="910" y="76" font-weight="800" fill="var(--red)">Alert, once</text><text x="910" y="148">+ notification</text>
+<text x="580" y="246" text-anchor="start" font-weight="800">Dashboard cache key now ends in 42</text>
+<text x="580" y="264" text-anchor="start">old totals are never served; fresh ones are computed</text>
+</g>
+</svg>
+</div>
+<figcaption>The relay holds no database lock while it talks to Kafka. If it crashes after sending but before marking, it sends again, and consumers ignore repeats using <code>ops.processed_messages</code>.</figcaption>
+</figure>
+<div class="cols">
+<div class="card"><h3>Edits can't overwrite each other</h3><p>Each editable row has a <code>row_version</code>. Saving with an old version changes 0 rows and returns 412, so two open tabs can't silently overwrite one another.</p></div>
+<div class="card"><h3>No double alerts</h3><p>A unique key on (user, category, month, threshold) means "80% used" is stored once per month, however often spending is rechecked.</p></div>
+<div class="card"><h3>No duplicate imports</h3><p>A file fingerprint stops the same CSV being imported twice, and row fingerprints stop a deleted transaction coming back.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="money">
+<div class="wrap">
+<span class="step">Step 6</span>
+<h2>Money is rounded once, in Python, then only added up</h2>
+<p>Amounts are <code>numeric(14,2)</code>, never floating point. Conversion happens in one Python function with <code>ROUND_HALF_UP</code> to the currency's own decimals. SQL only sums the stored results, so totals always match the rows.</p>
+<div class="cols">
+<div class="card"><h3>US dollars to rupees</h3><p>$20.00 × 84.12 = <b>₹1,682.40</b>. The rate and its date are saved on the row, so the figure never changes later.</p></div>
+<div class="card"><h3>Same currency</h3><p>₹450 spent with an INR base is stored with rate 1 and the transaction's own date.</p></div>
+<div class="card"><h3>Rate not yet known</h3><p>The row is saved as <code>rate_pending</code> with no base amount. A job fills it in later and never overwrites an edit you made in the meantime.</p></div>
+</div>
+<p class="note" style="margin-top:10px">Example amounts and rate. Yen is the one supported currency with 0 decimals, so it rounds to whole yen.</p>
+</div>
+</section>
+
+<section class="band alt" id="rules">
+<div class="wrap">
+<span class="step">Step 7</span>
+<h2>Fourteen design decisions, all made by you</h2>
+<p>D1 to D9 set the foundations. A to E came out of the independent reviews and were asked one at a time.</p>
+<ul class="adr" id="adr"></ul>
+</div>
+</section>
+
+<section class="band" id="life">
+<div class="wrap">
+<span class="step">Step 8</span>
+<h2>Old data is cleaned up on a schedule</h2>
+<p>Scheduled jobs remove what is no longer needed. Usage and audit records are kept but lose the link to a deleted user.</p>
+<div class="bars" id="life-bars"></div>
+<p class="note" style="margin-top:10px">Bar lengths use a log scale so minutes and months fit on one line.</p>
+</div>
+</section>
+
+<section class="band alt" id="scale">
+<div class="wrap">
+<span class="step">Step 9</span>
+<h2>Built small, with a known path to 100,000 users</h2>
+<p>Phase 1 has a few thousand rows. The architecture document estimates about 6 million new transactions a month at 100,000 users. The plan is ready before it is needed.</p>
+<div class="bars" id="scale-bars"></div>
+<div class="cols">
+<div class="card"><h3>When to partition</h3><p>Near about 100 million transaction rows: split <code>money.transactions</code> into monthly partitions with key <code>(id, txn_date)</code>. Cheap, because no table points at transactions.</p></div>
+<div class="card"><h3>Fast lists today</h3><p>The transaction list pages with a keyset cursor on <code>(user_id, txn_date, id)</code>, so page 50 is as fast as page 1.</p></div>
+<div class="card"><h3>Search that RLS can use</h3><p>Document search uses HNSW and GIN indexes (shared table, no RLS). Per-user merchant and keyword search scan only that user's rows (choices C and D).</p></div>
+</div>
+<p class="note" style="margin-top:10px">Volumes at 100,000 users are estimates from ARCHITECTURE §12, not measurements; storage assumes about 0.5 KB per row with indexes.</p>
+</div>
+</section>
+
+<section class="band" id="checks">
+<div class="wrap">
+<span class="step">Step 10</span>
+<h2>Checked in four rounds; one proof still to run</h2>
+<p>Each review traced real paths (sign-up, login, import, delete account and more) against the actual grants and policies, citing PostgreSQL, pgvector, Alembic and LangGraph sources.</p>
+<ul class="rev">
+<li><b>Review 1 · v1.0</b><span>6 must-fix, 18 minor. All fixed in v1.1, including the superuser bootstrap step and the narrow job grants. Four became your choices A to D.</span></li>
+<li><b>Review 2 · v1.1</b><span>3 high, 1 medium, 9 low. All fixed in v1.2: <code>ops</code> schema moved to bootstrap, grant order for the lookup functions, a missing policy on chat messages, a thread-ownership check before chat memory.</span></li>
+<li><b>Review 3 · v1.2</b><span>Confirmed all 13 fixes and every count. One medium became choice E (deleting a thread mid-reply); 5 low notes fixed.</span></li>
+<li><b>Round 4 · pre-build gaps</b><span>A review across the PRD, architecture and database found gaps between the documents. Confirmed ones are fixed in v1.3: edit conflicts (404 or 412), replacing a guide without hiding the old one, resuming paused embeddings, and saving stopped coach replies. Two reported gaps were tested and turned out not to be gaps.</span></li>
+<li class="todo"><b>Not yet done</b><span>Run all the SQL in a throwaway PostgreSQL 19 + pgvector 1.0 container: bootstrap, migration, isolation tests. Needs a 167 MB download and Docker Desktop.</span></li>
+</ul>
+</div>
+</section>
+
+<footer class="band alt">
+<div class="wrap">
+<p>Source of truth: <code>docs/DB_DESIGN.md</code> v1.6 (2026-12-17), with ADR-0011 and ADR-0012. Rules from PostgreSQL docs (<a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">row security</a>, <a href="https://www.postgresql.org/docs/current/sql-createrole.html">CREATE ROLE</a>, <a href="https://www.postgresql.org/docs/current/ddl-constraints.html">constraints</a>), <a href="https://github.com/pgvector/pgvector">pgvector</a>, Timescale's <code>design-postgres-tables</code> skill and Supabase's <code>supabase-postgres-best-practices</code>.</p>
+</div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groups=[
+ {n:'auth: who you are',c:'var(--blue)',rows:[
+  ['users','Email, password hash, role, base currency, time zone','Priya signs up with priya@mail.com and picks INR'],
+  ['refresh_tokens','Hashed "stay logged in" tokens, grouped in families','Priya is still logged in tomorrow; a stolen, reused token revokes its whole family'],
+  ['deleted_users','IDs only, kept after an account is deleted','After Priya deletes her account, jobs still know which chats and files to clean up']]},
+ {n:'money: your finances',c:'var(--red)',rows:[
+  ['data_versions','One counter per user, raised on every change','Priya adds an expense: 41 becomes 42, so her dashboard recalculates'],
+  ['templates','Starter layouts plus each user\'s own copy','Priya picks "Salaried" and gets Rent, Salary and Groceries ready-made'],
+  ['categories','Each user\'s categories: income, expenses or savings','Priya renames "Food" to "Eating out", or merges two categories'],
+  ['transactions','Every income or expense, in its own and the base currency','₹450 at Swiggy on 3 Dec, or $20 Netflix stored as ₹1,682.40'],
+  ['import_jobs','One row per uploaded bank CSV, with status and counts','"Imported 212, matched 5 existing, 2 errors"'],
+  ['export_jobs','One row per export file, with an expiry','Priya downloads her year as CSV; the link stops working after 24 hours'],
+  ['deleted_fingerprints','Fingerprints of transactions the user deleted','A wrong row Priya deleted does not return when she re-imports the statement'],
+  ['user_rules','"This merchant always goes in this category"','"UBER" always goes to Transport'],
+  ['merchant_category_cache','Earlier AI category choices per merchant','Zomato was already put in Eating out, so the AI is not asked again'],
+  ['fx_rates','Daily exchange rates, shared by everyone','USD to INR on 3 Dec'],
+  ['budgets','Monthly limit per category, with history','Eating out: ₹5,000 a month from December'],
+  ['alerts','Each budget alert sent, so it fires only once','"80% of Eating out used" is sent once in December'],
+  ['notifications','Messages for the in-app bell','The bell shows "You passed your Eating out budget"']]},
+ {n:'ai: the coach',c:'var(--green)',rows:[
+  ['chat_threads','Each conversation; deleted ones are purged after 5 minutes','"December spending review"'],
+  ['chat_messages','Questions and answers in a thread, with sources','"Why did I overspend?" and the coach\'s cited answer'],
+  ['user_memories','Short notes the coach may remember across chats, saved only with the user\'s OK','"Saving for a bike by June" is known in a new chat'],
+  ['merchant_embeddings','A meaning vector per merchant, per user','Searching "food delivery" finds Swiggy and Zomato'],
+  ['knowledge_docs','Money guides an admin uploads (shared)','"How the 50/30/20 rule works"'],
+  ['doc_chunks','Guides cut into small pieces with vectors and keywords','The coach finds the paragraph on emergency funds'],
+  ['eval_runs','Results of the AI quality tests','A release\'s test scores and pass or fail'],
+  ['llm_usage','Every AI call: tokens, time, cost, outcome','Shows Gemini usage stayed inside the free tier'],
+  ['guardrail_events','Blocked unsafe requests: a reason code, never the text','"Which stock should I buy?" refused and counted']]},
+ {n:'ops: background plumbing',c:'var(--amber)',rows:[
+  ['outbox','Events waiting to go to Kafka','"Priya\'s transactions changed" is saved with her edit, then sent'],
+  ['processed_messages','Events already handled, per consumer','Kafka delivers an event twice; it is processed once'],
+  ['dead_letters','Events that failed after 3 tries','A broken CSV lands on the admin\'s "Failed jobs" page'],
+  ['audit_log','Admin actions, never money data','"Admin disabled a user on 5 Dec"']]},
+ {n:'made by tools',c:'var(--mut)',rows:[
+  ['4 checkpoint tables','LangGraph\'s saved agent memory for each chat thread','A follow-up question remembers the earlier answer'],
+  ['alembic_version','Which migrations have run','Alembic knows 0001 is already applied']]}
+];
+document.getElementById('groups').innerHTML=groups.map(g=>`<div class="tgrp"><h3><span class="sw" style="background:${g.c}"></span>${esc(g.n)} · ${g.rows.length===2&&g.n.startsWith('made')?'5':g.rows.length} tables</h3><div class="scroll"><table class="stack"><thead><tr><th>Table</th><th>What it holds</th><th>Everyday example</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div></div>`).join('');
+
+const adr=[
+ ['D1','Composite tenant keys','Children reference (user_id, id), so rows can never link across users.'],
+ ['D2','Row-level security in Phase 1','ENABLE + FORCE on every user-owned table; fails closed.'],
+ ['D3','Least-privilege roles','The app never connects as the table owner.'],
+ ['D4','Text + CHECK for fixed lists','Easy to change later, mirrored by Python enums.'],
+ ['D5','One schema per area','auth, money, ai, ops, plus helper schemas.'],
+ ['D6','No partitioning yet','A documented monthly-partition path near 100M rows.'],
+ ['D7','Round once, in Python','ROUND_HALF_UP to each currency\'s decimals; SQL only sums.'],
+ ['D8','Optimistic locking','row_version + If-Match; a stale save gets 412.'],
+ ['D9','Privileged roles','Defined in choice A.'],
+ ['A','Three bypass roles','mc_owner for migrations, mc_jobs for schedulers, mc_definer for lookups.'],
+ ['B','Version counter in its own table','money.data_versions keeps busy updates off the wide users row.'],
+ ['C','Exact per-user merchant search','No global vector index that RLS would filter after the fact.'],
+ ['D','No keyword index on transactions','RLS stops PostgreSQL using it; the stored text-search column stays.'],
+ ['E','Soft delete for chat threads','Hidden at once; memory purged 5 minutes later, after any reply (120 s limit) ends.']];
+document.getElementById('adr').innerHTML=adr.map(a=>`<li class="${a[0].length===1?'o':''}"><b>${esc(a[0])}</b><strong>${esc(a[1])}.</strong> ${esc(a[2])}</li>`).join('');
+
+const bars=(id,rows,col)=>{document.getElementById(id).innerHTML=rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><div class="t"><span style="width:${r[1]}%;background:${col}"></span></div><em>${esc(r[2])}</em></div>`).join('')};
+bars('life-bars',[
+ ['Deleted chat threads','8','5 minutes'],
+ ['Export files','40','24 hours'],
+ ['Expired refresh tokens','42','1 day after'],
+ ['Outbox, handled events, dead letters','58','7 days'],
+ ['Uploaded CSVs and error reports','70','30 days'],
+ ['Usage and audit records','100','kept, anonymised'],
+ ['Deleted-user tombstone (IDs only)','100','kept']],'var(--blue)');
+bars('scale-bars',[
+ ['Phase 1 transactions','3','thousands'],
+ ['Per month at 100k users','6','~6M rows'],
+ ['Per year at 100k users','72','~72M rows'],
+ ['Partition point','100','~100M rows']],'var(--red)');
+}
+</script>
+</body>
+</html>

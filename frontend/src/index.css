@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Design system "Money Coach Web - Navy & Coral" (owner's choice, 2026-12-16): three colours only. */
+@theme {
+  --color-navy: #1e3a8a;
+  --color-navy-dark: #0f1f4b;
+  --color-navy-hover: #182f70;
+  --color-navy-muted: #4a5578;
+  --color-coral: #ff8a65;
+  --color-coral-bg: #fff3ee;
+  --color-cool-white: #f8f9fd;
+  --color-tint-1: #e9edf8;
+  --color-tint-2: #b9c6ea;
+  --color-tint-3: #6c86cc;
+  --color-tint-4: #eef1f9;
+  --color-tint-5: #d6dbea;
+}
+
+html,
+body {
+  background-color: var(--color-cool-white);
+  color: var(--color-navy-dark);
+  font-size: 16px;
+}
+
+/* WCAG 2.2: visible 3px navy focus ring with 2px offset */
+:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+}
