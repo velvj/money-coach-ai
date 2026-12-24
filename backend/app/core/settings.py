@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     llm_mode: Literal["fake", "recorded", "live"] = "fake"  # ARCHITECTURE 10.1
 
     # Postgres: runtime role mc_app (RLS applies); migrations use mc_owner (DB_DESIGN section 3)
-    db_host: str = "localhost"
+    # 127.0.0.1, not localhost: on Windows "localhost" tries ::1 first and waits ~2 s per connection,
+    # because Compose publishes ports on 127.0.0.1 only
+    db_host: str = "127.0.0.1"
     db_port: int = 5432
     db_name: str = "moneycoach"
     mc_app_pw: SecretStr = SecretStr("")
