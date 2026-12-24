@@ -9,15 +9,18 @@ connection. Each run uses fresh uuid7 IDs, and the users are deleted at the end 
 import os
 import secrets
 import uuid
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 
 import psycopg
 import pytest
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
 
+from app.core.db import Actor, set_actor
 from app.core.settings import _REPO_ROOT_ENV, get_settings
 
 
@@ -124,3 +127,27 @@ def users() -> Iterator[tuple[SeededUser, SeededUser]]:
             b = _seed_user(conn, "b")
         yield a, b
         conn.execute("DELETE FROM auth.users WHERE id = ANY(%s)", ([a.id, b.id],))
+
+
+# --- async fixtures for the app's own code (Brick 1.2) ----------------------------------------------
+
+
+@pytest.fixture
+async def maker() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """The app's sessionmaker shape, as mc_app. NullPool: each test has its own event loop, and a pooled
+    async connection must not outlive the loop that opened it."""
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool, hide_parameters=True)
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()
+
+
+@asynccontextmanager
+async def rolled_back(maker: async_sessionmaker[AsyncSession], actor: Actor) -> AsyncIterator[AsyncSession]:
+    """Like `user_transaction`, but always rolled back, so tests leave no rows behind."""
+    async with maker() as session:
+        tx = await session.begin()
+        try:
+            await set_actor(session, actor)
+            yield session
+        finally:
+            await tx.rollback()
