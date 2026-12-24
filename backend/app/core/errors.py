@@ -28,8 +28,12 @@ GENERIC_500 = "Something went wrong. Quote the request ID if you contact support
 class ProblemType(StrEnum):
     """Every named problem type, in one place (BUILD_PLAN 1.2). The value is the URI's last segment."""
 
-    # auth (ARCHITECTURE 8; PRD BR-A7)
+    # auth (ARCHITECTURE 8; PRD BR-A1, BR-A7; screens S1, S2, S14)
     ACCOUNT_DISABLED = "account-disabled"  # 403
+    EMAIL_TAKEN = "email-taken"  # 409 at sign-up
+    PASSWORD_TOO_COMMON = "password-too-common"  # noqa: S105 - 422 (BR-A1)
+    # 422, not 401, for a wrong current password on a change: a 401 would make the client try a token refresh
+    WRONG_PASSWORD = "wrong-password"  # noqa: S105
     # money endpoints before onboarding (ARCHITECTURE 8)
     ONBOARDING_REQUIRED = "onboarding-required"  # 409
     # transactions (ARCHITECTURE 8)

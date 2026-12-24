@@ -11,13 +11,22 @@ deprecated there).
 import asyncio
 import os
 import sys
+import tempfile
 from collections.abc import Callable, Mapping
+from pathlib import Path
 
 import pytest
 
 # No global tracer during tests: importing app.main must not instrument psycopg/redis for the whole run.
 # Telemetry tests build their own provider with an in-memory exporter (tests/unit/test_telemetry.py).
 os.environ.setdefault("OTEL_ENABLED", "false")
+
+# Throwaway Ed25519 keys for this test run (ADR-0008), so tests never read or need the real keys/ folder.
+_TEST_KEYS = Path(tempfile.mkdtemp(prefix="moneycoach-test-keys-"))
+os.environ["KEYS_DIR"] = str(_TEST_KEYS)
+from app.core.security import generate_keys  # noqa: E402 - after KEYS_DIR is set
+
+generate_keys(_TEST_KEYS)
 
 
 def pytest_asyncio_loop_factories(

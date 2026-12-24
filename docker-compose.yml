@@ -111,7 +111,12 @@ services:
     build: { context: ., dockerfile: Dockerfile }
     image: moneycoach-app:dev
     mem_limit: 384m
-    environment: *app-env
+    environment:
+      <<: *app-env
+      KEYS_DIR: /run/keys
+    volumes:
+      # ADR-0008: run `uv run task keys` (from backend/) once before the first start
+      - ./keys:/run/keys:ro
     depends_on: *app-depends
     ports: ["127.0.0.1:8000:8000"]
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
@@ -140,7 +145,12 @@ services:
   mcp:
     image: moneycoach-app:dev
     mem_limit: 384m
-    environment: *app-env
+    environment:
+      <<: *app-env
+      KEYS_DIR: /run/keys
+    volumes:
+      # ADR-0008: only the MCP-context PUBLIC key, so this container can verify tokens but never create one
+      - ./keys/mcp-context.pub:/run/keys/mcp-context.pub:ro
     depends_on:
       <<: *app-depends
       api: { condition: service_started }
