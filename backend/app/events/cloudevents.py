@@ -2,7 +2,7 @@
 
 The event data is the Kafka value; the attributes travel as `ce_` headers. They are saved in
 `ops.outbox.headers` at write time. `ce_id` is the outbox row ID, which exists only after the insert, so the
-relay adds it when it publishes. Brick 1.3 adds W3C `traceparent` beside them (ADR-0006).
+relay adds it when it publishes. Brick 3.2 stores W3C `traceparent` beside them (ADR-0006).
 """
 
 from datetime import UTC, datetime

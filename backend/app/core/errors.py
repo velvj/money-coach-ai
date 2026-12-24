@@ -13,10 +13,13 @@ from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
 
+import structlog
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+log = structlog.get_logger()
 
 PROBLEM_JSON = "application/problem+json"
 GENERIC_500 = "Something went wrong. Quote the request ID if you contact support."
@@ -120,5 +123,14 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
-        # Never echo exception text: it could contain user data (BR-AD1). The log has the details.
+        # Never echo exception text: it could contain user data (BR-AD1). The log has the details, under the
+        # same request_id (= trace ID) the user sees, so support can find both the log line and the trace.
+        log.error(
+            "request.unhandled_error",
+            request_id=getattr(request.state, "request_id", None),
+            method=request.method,
+            route=request.url.path,
+            error_type=type(exc).__name__,
+            exc_info=exc,
+        )
         return problem(request, 500, detail=GENERIC_500)

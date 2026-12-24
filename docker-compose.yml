@@ -13,6 +13,7 @@ x-app-env: &app-env
   MC_OWNER_PW: ${MC_OWNER_PW:?set MC_OWNER_PW in .env}
   REDIS_URL: redis://redis:6379/0
   KAFKA_BOOTSTRAP: kafka:19092
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318   # traces over OTLP/HTTP (ADR-0006); spans are dropped if Jaeger is down
 
 x-app-depends: &app-depends
   postgres: { condition: service_healthy }

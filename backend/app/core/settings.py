@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     kafka_bootstrap: str = "localhost:9092"
 
+    # Tracing (ADR-0006). Tests switch it off in tests/conftest.py; Compose points the exporter at Jaeger.
+    otel_enabled: bool = True
+    otel_exporter_otlp_endpoint: str = "http://localhost:4318"  # OTLP/HTTP; /v1/traces is appended
+
     def _url(self, user: str, password: SecretStr) -> URL:
         return URL.create(
             "postgresql+psycopg",
