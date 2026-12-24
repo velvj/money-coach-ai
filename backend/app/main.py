@@ -4,13 +4,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
 from app.core.request_id import install_request_id
 from app.core.settings import get_settings
 from app.core.telemetry import instrument_fastapi, setup_telemetry
+from app.modules.auth.router import router as auth_router
 
 settings = get_settings()
 configure_logging(settings.log_level)
@@ -34,6 +35,11 @@ app = FastAPI(
 )
 install_error_handlers(app)
 install_request_id(app)
+
+api_v1 = APIRouter(prefix="/api/v1")
+api_v1.include_router(auth_router)
+app.include_router(api_v1)
+
 if provider is not None:
     instrument_fastapi(app, provider)
 

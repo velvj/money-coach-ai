@@ -19,6 +19,9 @@ dependencies = [
     "aiokafka==0.15.0",
     "structlog==26.1.0",
     "pgvector==0.5.1",
+    # Auth (ARCH 3.2; ADR-0008): Ed25519 JWTs and Argon2 password hashing
+    "pyjwt[crypto]==2.15.1",
+    "pwdlib[argon2]==0.4.2",
     # Tracing (ADR-0006; ARCH 3.2 pins 1.46.1 / 0.67b1, patch-bumped to the latest on 2026-12-24)
     "opentelemetry-api==1.46.2",
     "opentelemetry-sdk==1.46.2",

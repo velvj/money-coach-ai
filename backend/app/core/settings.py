@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     otel_enabled: bool = True
     otel_exporter_otlp_endpoint: str = "http://localhost:4318"  # OTLP/HTTP; /v1/traces is appended
 
+    # Ed25519 key pairs made by `uv run task keys` (ADR-0008). Git-ignored; Compose mounts them read-only.
+    keys_dir: Path = _REPO_ROOT_ENV.parent / "keys"
+
     def _url(self, user: str, password: SecretStr) -> URL:
         return URL.create(
             "postgresql+psycopg",

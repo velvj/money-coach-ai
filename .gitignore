@@ -23,7 +23,7 @@ frontend/dist/
 .terraform/
 
 # Local data (uploads, exports when R2 is not used)
-data/
+/data/
 
 # Editors and OS
 .vscode/
