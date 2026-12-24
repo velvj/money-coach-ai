@@ -1,0 +1,273 @@
+# Money Coach: Progress Tracker
+
+**Last updated: 2026-12-24** · Tracks [`BUILD_PLAN.md`](BUILD_PLAN.md) v2.1 brick by brick, from scratch to the Azure deploy.
+The plan says **what** each brick is and **when it is done**. This file says **where each brick stands**. If they disagree, the plan wins and this file is corrected.
+
+---
+
+## 1. How to read and update this file
+
+### 1.1 Status values
+| Status | Meaning | Rule |
+|---|---|---|
+| ✅ **Completed** | Fully done | The brick's "Done when" in BUILD_PLAN is met **and** its branch is merged into `dev` with green CI (definition of done, BUILD_PLAN 3.2). For bricks with a `[You]` part, that part is done too |
+| 🟡 **Partially completed** | Started, something left | Some work is done, but a part, a dependency, a review, the merge or the owner's `[You]` part is still open. The **Notes** column says exactly what is left |
+| ⬜ **Yet to start** | Not begun | No work on it yet |
+| ⛔ **Blocked** | Cannot move | Something outside the brick stops it. The **Notes** column names the blocker ID from section 4 |
+
+### 1.2 When it is updated
+- At the end of **every brick**, in the same feature branch, so the tracker and the code merge together.
+- When a blocker appears or is cleared.
+- At the end of every milestone: the milestone gate (section 5) and the counts (section 2).
+- Every status change needs evidence in the Notes column: a commit, a PR, a CI run, a test result or a date. No status is set from memory.
+
+---
+
+## 2. Dashboard
+
+### 2.1 Overall
+| Part | Items | ✅ Completed | 🟡 Partial | ⛔ Blocked | ⬜ Yet to start | Done |
+|---|---|---|---|---|---|---|
+| **Phase 1: local v1.0** | 40 bricks | 5 | 2 | 0 | 33 | `█░░░░░░░░░` **12.5 %** |
+| **Phase 2: Azure** | 14 steps | 0 | 0 | 0 | 14 | `░░░░░░░░░░` **0 %** |
+
+"Done" counts ✅ only. Partial bricks are not counted until they are complete.
+
+### 2.2 By milestone (Phase 1)
+| Milestone | Bricks | ✅ | 🟡 | ⬜ | Base hours (PRD 15.1) | Status | The app can, when done |
+|---|---|---|---|---|---|---|---|
+| Stage 0: Ground | 0.1–0.7 (7) | 5 | 1 | 1 | ≈ 1.5 (plan) | 🟡 Partially completed | Run on PG 18, live in a public repo with CI |
+| **M1: Foundation** | 1.1–1.7 (7) | 0 | 1 | 6 | 19 | 🟡 Partially completed | Sign up, log in (user and admin), trace in Jaeger; every table exists, isolation proven |
+| M2: Core money app | 2.1–2.10 (10) | 0 | 0 | 10 | 21 | ⬜ Yet to start | Onboard, money sheet, two currencies, sample data, cached dashboard + fake AI explanation |
+| M3: Async pipeline | 3.1–3.5 (5) | 0 | 0 | 5 | 18.5 | ⬜ Yet to start | Background CSV import, auto-categorise, budget alerts, export; survives crashes and bad messages |
+| M4: AI layer | 4.1–4.7 (7) | 0 | 0 | 7 | 22 | ⬜ Yet to start | Coach with correct numbers and cited guides, confirm-click budgets, refuses advice, evals pass |
+| M5: Admin, CI, ship | 5.1–5.4 (4) | 0 | 0 | 4 | 8 | ⬜ Yet to start | Admin console, full CI, forgot password, reviewed, demo video, tag `v1.0` |
+| **Total** | **40** | **5** | **2** | **33** | **88.5** base · **≈ 115–120** with the plan's extras (BUILD_PLAN 5.5) | | ≈ 7–8 weeks at 4 h/day |
+
+### 2.3 Where we are now
+| | |
+|---|---|
+| **Current brick** | **1.1 Whole schema**: built and tested on the laptop (branch `feature/1.1-schema`, not committed yet) |
+| **Branches on GitHub** | `main` = `6193ffe` · `dev` = `63ce36f` (PR #11 merged) · `feature/0-dependabot` = `0a38d3c` (no PR yet) |
+| **Last green CI** | `dev` push, 2026-12-24 04:41 UTC |
+| **Open blockers** | 0 blocking a brick · 4 owner actions open (section 4) |
+
+---
+
+## 3. Next up (the upcoming days)
+
+In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number. Pace: 4 h/day (BUILD_PLAN 5.5).
+
+| # | What | Who | Hours | Needs first |
+|---|---|---|---|---|
+| 1 | **Finish 1.1:** commit → push → PR `feature/1.1-schema` → `dev` → CI green → merge | Claude, each step with your yes | — | — |
+| 2 | 1.1 `[You]` part: explain one policy (`transactions_owner`) and one composite FK (`transactions_category_fkey`) in your own words | You | — | — |
+| 3 | Stage 0 owner actions: A-01 to A-04 (section 4) | You | ≈ 0.5 | — |
+| 4 | 0.1: write `docs/explain/F1.md` + one hand change in F1 | You | — | — |
+| 5 | **1.2 Platform core** | Claude | ≈ 2 (*estimate*) | 1.1 merged |
+| 6 | **1.3 Tracing + logs** (F18 part 1) | Claude | 2 | 1.2 |
+| 7 | **1.4 Auth backend** (F2): JWT + refresh rotation core is yours | Claude + **You** | 4 + JWT keys | 1.3 |
+| 8 | 1.5 Frontend foundation | Claude | ≈ 3 (*estimate*) | 1.4 |
+| 9 | 1.6 Auth screens (S1, S2) | Claude | — | 1.5 |
+| 10 | 1.7 Ops + seed 1 (F18 part 2, F17 step 1) → **M1 gate** → PR `dev` → `main` + tag `v0.1` | Claude, merge with your yes | — | 1.6 |
+
+**M1 left:** about 11 h of estimated work (1.2–1.5) plus 1.6 and 1.7, which have no estimate: **about 3–4 working days at 4 h/day.**
+
+---
+
+## 4. Blockers and owner actions
+
+| ID | Item | Type | Affects | Who | How to clear | Raised | Status |
+|---|---|---|---|---|---|---|---|
+| A-01 | Branch protection is **off** on `main` and `dev` (GitHub API, 2026-12-24) | Owner action | 0.6 | You | GitHub → Settings → Branches: protect `main` and `dev` (PR required, CI `backend` + `frontend` required, no force-push) | 2026-12-23 | Open |
+| A-02 | The Dependabot fix (`0a38d3c`: PRs go to `dev`, Python capped at 3.14.x, TypeScript at 6.0.x) is pushed but has **no PR**. Dependabot reads its config from `main` only, so the fix works only after it reaches `main` (at the M1 merge) | Owner action | 0.6 | You | Open PR `feature/0-dependabot` → `dev` on GitHub (the `gh` CLI is not installed); merge when CI is green | 2026-12-23 | Open |
+| A-03 | Dependabot PRs that break ADR-0005 are still open: **#6** TypeScript 7.1.2, **#10** Python 3.15.2-slim. The patch/minor PRs #2–#5 and #7–#9 target `main` | Owner action | 0.6 | You | Close #6 and #10. For #2–#5 and #7–#9, close them and let Dependabot re-open them against `dev` after A-02 reaches `main` | 2026-12-23 | Open |
+| A-04 | Secret push protection and CodeQL default setup are **not verified**: GitHub shows them only to the owner, and no CodeQL run is visible in Actions (2026-12-24) | Check | 0.6 | You | GitHub → Settings → Code security: turn on push protection and CodeQL default setup; then push a fake key in the GitHub secret format on a test branch to confirm it is blocked (0.6 "Done when") | 2026-12-24 | Open |
+| D-01 | DB_DESIGN §3.2, §4 heading and §11 still say "migration **0001**" creates the tables; after Q6 they are in **0002** | Doc update | 1.1 | Claude, with your OK | Edit the 3 lines in DB_DESIGN (v1.14) | 2026-12-24 | Open |
+| D-02 | PRD 15.1 still lists the old M2 order and not the new bricks (1.2, 1.5, 2.7, 2.8, 4.1) and their hours (BUILD_PLAN 11) | Doc update | M2 planning | Claude, with your OK | Edit PRD 15.1 | 2026-12-23 | Open |
+| D-03 | ARCH 12.5 + ADR-0010 do not yet describe the chosen Azure shape (hybrid, demo-on-demand, registry, OIDC deploy) (BUILD_PLAN 11) | Doc update | P2.0 | Claude, with your OK | Edit ARCH 12.5 and ADR-0010 | 2026-12-23 | Open |
+
+Nothing above stops the next brick (1.2). A-01 to A-04 must be closed before Stage 0 can be marked completed.
+
+---
+
+## 5. Milestone gates
+
+A milestone is completed only when its gate passes. Then `dev` → PR → `main` and a tag (CLAUDE.md).
+
+| Milestone | Gate (BUILD_PLAN) | Tag | Status |
+|---|---|---|---|
+| Stage 0 | PG 18 round-trip; repo with push protection, CodeQL, Dependabot, branch protection; first green CI | — | 🟡 Partially completed: A-01 to A-04 and 0.1 open |
+| M1 | Log in as a seeded user and as admin; `/ready` green; trace in Jaeger; `docker stats` recorded | `v0.1` | ⬜ Yet to start |
+| M2 | J1 + J2 in under 3 minutes with sample data (G1); `docker stats` recorded | `v0.2` | ⬜ Yet to start |
+| M3 | J3, J4, J6 in the browser; crash-recovery and DLQ demos; `docker stats` with Kafka busy | `v0.3` | ⬜ Yet to start |
+| M4 | All F15 thresholds pass; CI red when a trap stops being refused; J5 in the browser | `v0.4` | ⬜ Yet to start |
+| M5 | Full review, NFRs (LCP ≤ 2.5 s), README, demo video; owner explains every feature in 2 minutes | `v1.0` | ⬜ Yet to start |
+
+---
+
+## 6. Phase 1 bricks
+
+Who: `[C]` Claude writes, you review · `[Y]` you hand-write · `[C+Y]` both. Full scope and "Done when" for each brick: BUILD_PLAN 5.
+
+### Stage 0: Ground (≈ 1.5 h)
+| Brick | What | Who | Status | Evidence / what is left | Done on |
+|---|---|---|---|---|---|
+| 0.1 | `docs/explain/F1.md` + one hand change in F1 | Y | ⬜ Yet to start | `docs/explain/` does not exist yet | — |
+| 0.2 | PostgreSQL 18 (`pgvector/pgvector:1.0.0-pg18`), migration round-trip | C | ✅ Completed | PG 18.7, `uuidv7()` works, up/down/up passed; in `6193ffe` | 2026-12-23 |
+| 0.3 | Drift fixes: MCP port 8100, `.gitignore` for Terraform, 0001 docstring | C | ✅ Completed | Stack healthy; in `6193ffe` | 2026-12-23 |
+| 0.4 | Doc updates: ADR-0005, ARCH 3.1 + 12.2, DB_DESIGN engine line | C | ✅ Completed | Owner OK; ARCH v1.13, DB_DESIGN v1.13; in `6193ffe` | 2026-12-23 |
+| 0.5 | First commit on `main` | C | ✅ Completed | `6193ffe` (74 files) | 2026-12-23 |
+| 0.6 | Public repo `velvj/money-coach-ai`: push protection, CodeQL, Dependabot, `main` + `dev`, branch protection | C+Y | 🟡 Partially completed | Done: repo, `main` and `dev` pushed, Dependabot on, CLAUDE.md flow (PR #11). Left: A-01, A-02, A-03, A-04 | — |
+| 0.7 | Minimal CI: least privilege, SHA-pinned actions, backend + frontend jobs | C | ✅ Completed | First green run [51337105887](https://github.com/velvj/money-coach-ai/actions/runs/51337105887); `dev` trigger added in PR #11 | 2026-12-23 |
+
+### M1: Foundation (19 h base)
+| Brick | What | Who | Hours | Status | Evidence / what is left | Done on |
+|---|---|---|---|---|---|---|
+| 1.1 | **Whole schema:** migration 0002, 29 tables, RLS on 18, definer functions, grants, role timeouts, models, DB tests | C + Y explains | ≈ 5.5 | 🟡 Partially completed | **Done (2026-12-24, laptop):** 29 tables, 18 with forced RLS, 22 policies, 3 definer functions owned by `mc_definer`; role timeouts in `bootstrap.sql`; 29 models; **120 DB tests pass**, ruff + mypy clean; RLS switched off on one table made the tests fail (they catch leaks). **Left:** commit, push, PR → `dev`, CI green, merge; your explanation of one policy + one composite FK; D-01 | — |
+| 1.2 | Platform core: session sets `app.user_id`, cursor helper, `If-Match`, idempotency, `outbox.write()`, problem types, test fixtures | C | ≈ 2 *est* | ⬜ Yet to start | Needs 1.1 merged | — |
+| 1.3 | Tracing + logs (F18 part 1): OpenTelemetry → Jaeger, redaction, `request_id` = trace ID | C | 2 | ⬜ Yet to start | Pre-check: async psycopg spans (BUILD_PLAN 8) | — |
+| 1.4 | Auth backend (F2): keys, security, **JWT + refresh rotation `[You]`**, deps, rate limits, common-password list, endpoints | C+Y | 4 + keys | ⬜ Yet to start | Pre-check: licence of the password list | — |
+| 1.5 | Frontend foundation: Stitch pages, 3D pictures, tokens, layouts, S20 states, `formatINR`, codegen, re-auth, lazy routes | C | ≈ 3 *est* | ⬜ Yet to start | — | — |
+| 1.6 | Auth screens: S1 Sign up, S2 Log in | C | — | ⬜ Yet to start | — | — |
+| 1.7 | Ops + seed 1: `/ready`, `create-admin`, seed step 1 → **M1 gate** | C | — | ⬜ Yet to start | — | — |
+
+### M2: Core money app (21 h base)
+| Brick | What | Who | Hours | Status | Evidence / what is left | Done on |
+|---|---|---|---|---|---|---|
+| 2.1 | Seed for the pattern: onboarded test user, default templates, `extract_merchant()`, fingerprint | C | — | ⬜ Yet to start | — | — |
+| 2.2 | **F5a CRUD**: create / edit / delete a transaction, base currency (**the backend pattern**) | **Y** | part of F5 + hand-writing | ⬜ Yet to start | — | — |
+| 2.3 | F6 list API + **S6 Transactions screen `[You]`** (the frontend pattern) | C+Y | 1.5 + hand-writing | ⬜ Yet to start | — | — |
+| 2.4 | F3 Onboarding + settings, delete account; S4, S14 | C | 2 | ⬜ Yet to start | — | — |
+| 2.5 | F4 Templates + categories (archive, restore, merge); S12 | C | 4 | ⬜ Yet to start | — | — |
+| 2.6 | F5b FX + duplicates; **circuit breaker `[You]`**; S7 | C+Y | 3 + 1.5 | ⬜ Yet to start | — | — |
+| 2.7 | Redis-down rules | C | — | ⬜ Yet to start | — | — |
+| 2.8 | LLM gateway, fake mode | C | ≈ 2 *est* | ⬜ Yet to start | — | — |
+| 2.9 | F9 Dashboard + Explain; **cache + invalidation `[You]`**; S5 | C+Y | 3 | ⬜ Yet to start | — | — |
+| 2.10 | F17 Sample data → **M2 gate** | C | 1.5 | ⬜ Yet to start | — | — |
+
+### M3: Async pipeline (18.5 h base)
+| Brick | What | Who | Hours | Status | Evidence / what is left | Done on |
+|---|---|---|---|---|---|---|
+| 3.1 | Storage: R2 spike, local + R2 backends | C | 0.5 spike | ⬜ Yet to start | Pre-check: R2 without a card | — |
+| 3.2 | Event platform: Kafka, CloudEvents, contracts; **outbox relay, consumer base, DLQ `[You]`**; schedulers | C+Y | 1.5 + part of F7 | ⬜ Yet to start | — | — |
+| 3.3 | F7 CSV import + categoriser; S8 | C | 11 total with 3.2 | ⬜ Yet to start | Pre-check: long import vs `max_poll_interval_ms` | — |
+| 3.4 | F10 Budgets + alerts + notifications; S9, S10, S5 bars | C | 4 | ⬜ Yet to start | — | — |
+| 3.5 | F8 Export; S13 → **M3 gate** | C | 2 | ⬜ Yet to start | — | — |
+
+### M4: AI layer (22 h base)
+| Brick | What | Who | Hours | Status | Evidence / what is left | Done on |
+|---|---|---|---|---|---|---|
+| 4.1 | Live + recorded LLM modes; **read live Gemini limits `[You]`** | C+Y | ≈ 1.5 *est* | ⬜ Yet to start | Pre-check: live Gemini limits | — |
+| 4.2 | F11 RAG: ingest, embeddings, reranker; **hybrid search SQL `[You]`** | C+Y | 6 | ⬜ Yet to start | Pre-check: embedding model, reranker RAM | — |
+| 4.3 | F13 MCP server: 8 tools, user-context JWT, confirm token | C | 3.5 | ⬜ Yet to start | Pre-check: `langchain[mcp]` contents | — |
+| 4.4 | F12 Coach core: checkpoints, threads, SSE; **router `[You]`**; S11 | C+Y | part of 5 | ⬜ Yet to start | — | — |
+| 4.5 | F12 Coach complete: confirm card, memories, routing, semantic cache, feedback | C | rest of 5 + 1 | ⬜ Yet to start | — | — |
+| 4.6 | F14 Guardrails; **one guardrail `[You]`** | C+Y | 3 | ⬜ Yet to start | — | — |
+| 4.7 | F15 Evals; **design 5 golden questions `[You]`** → **M4 gate** | C+Y | 3 + 1.5 | ⬜ Yet to start | — | — |
+
+### M5: Admin, CI, ship (8 h base)
+| Brick | What | Who | Hours | Status | Evidence / what is left | Done on |
+|---|---|---|---|---|---|---|
+| 5.1 | F16 Admin console; S15–S19 | C | 2 | ⬜ Yet to start | — | — |
+| 5.2 | F19 Full CI: integration job, evals, Trivy, audits | C | 2 + 2 | ⬜ Yet to start | — | — |
+| 5.3 | F20 Forgot / reset password; S3 (first to cut if behind) | C | 0.5 | ⬜ Yet to start | — | — |
+| 5.4 | Ship: review, NFRs, accessibility, README, demo video, tag `v1.0` → **M5 gate** | C+Y | 10 + ≈ 4 | ⬜ Yet to start | — | — |
+
+---
+
+## 7. Features (PRD F1–F20)
+
+A feature is completed when all its bricks are, **and** its `docs/explain/F<n>.md` + one hand change are done (learning loop, BUILD_PLAN 3.2).
+
+| F | Feature | Bricks | Status | explain note |
+|---|---|---|---|---|
+| F1 | Project setup and skeleton | Stage 0 | 🟡 Partially completed (code done; explain note open) | ⬜ |
+| F2 | Sign up, login, roles, account security | 1.4, 1.6 | ⬜ Yet to start | ⬜ |
+| F3 | Onboarding and settings | 2.4 | ⬜ Yet to start | ⬜ |
+| F4 | Personal-finance templates | 2.5 | ⬜ Yet to start | ⬜ |
+| F5 | Manual entry with currency conversion | 2.2, 2.6 | ⬜ Yet to start | ⬜ |
+| F6 | Transactions list | 2.3 | ⬜ Yet to start | ⬜ |
+| F7 | CSV import pipeline | 3.2, 3.3 | ⬜ Yet to start | ⬜ |
+| F8 | Bulk export | 3.5 | ⬜ Yet to start | ⬜ |
+| F9 | Dashboard + "Explain my month" | 2.8, 2.9 | ⬜ Yet to start | ⬜ |
+| F10 | Budgets, alerts, notifications | 3.4 | ⬜ Yet to start | ⬜ |
+| F11 | RAG with hybrid search | 4.2 | ⬜ Yet to start | ⬜ |
+| F12 | Multi-agent coach chat with streaming | 4.4, 4.5 | ⬜ Yet to start | ⬜ |
+| F13 | MCP server | 4.3 | ⬜ Yet to start | ⬜ |
+| F14 | AI guardrails | 4.6 | ⬜ Yet to start | ⬜ |
+| F15 | Evals | 4.1, 4.7 | ⬜ Yet to start | ⬜ |
+| F16 | Admin console | 5.1 | ⬜ Yet to start | ⬜ |
+| F17 | Synthetic data + "Load sample data" | 1.7, 2.1, 2.10 | ⬜ Yet to start | ⬜ |
+| F18 | Logging, health checks, LLM usage | 1.3, 1.7, 2.8 | ⬜ Yet to start | ⬜ |
+| F19 | Tests and CI | 0.7, 5.2 | 🟡 Partially completed (minimal CI done in 0.7) | ⬜ |
+| F20 | Forgot / reset password (P1) | 5.3 | ⬜ Yet to start | ⬜ |
+
+The database for every feature already exists after Brick 1.1, but a feature's status moves only when its own bricks do.
+
+---
+
+## 8. Screens (Stitch → React, BUILD_PLAN 7)
+
+| Screen | Brick | Status | Screen | Brick | Status |
+|---|---|---|---|---|---|
+| S1 Sign up | 1.6 | ⬜ | S11 Coach | 4.4, 4.5 | ⬜ |
+| S2 Log in | 1.6 | ⬜ | S12 Template editor | 2.5 | ⬜ |
+| S3 Forgot / Reset | 5.3 | ⬜ | S13 Exports | 3.5 | ⬜ |
+| S4 Onboarding | 2.4 | ⬜ | S14 Settings | 2.4 (+3.5, 4.5) | ⬜ |
+| S5 Dashboard | 2.9 (+2.10, 3.4) | ⬜ | S15 Admin users | 5.1 | ⬜ |
+| S6 Transactions `[You]` | 2.3 | ⬜ | S16 Admin templates | 5.1 | ⬜ |
+| S7 Add / Edit | 2.6 | ⬜ | S17 Knowledge library | 5.1 | ⬜ |
+| S8 Import | 3.3 | ⬜ | S18 Usage + evals | 5.1 | ⬜ |
+| S9 Budgets | 3.4 | ⬜ | S19 Failed jobs | 5.1 | ⬜ |
+| S10 Notifications | 3.4 | ⬜ | S20 Shared states | 1.5 | ⬜ |
+
+Design: all 25 approved Stitch pages exist (checked 2026-12-23). A screen is ✅ when it matches its Stitch page at 1440 and 375 px with empty, loading and error states, and its BUILD_PLAN 7.2 fix is applied.
+
+---
+
+## 9. Checks before a brick (BUILD_PLAN 8)
+
+| Before | Check | Status | Result |
+|---|---|---|---|
+| 1.1 | Whole DDL on PG 18 (the SQL had never run) | ✅ Completed | Ran as written, no DDL change needed (2026-12-24). One model fix: the generated search columns can be NULL |
+| 1.3 | Async psycopg spans | ⬜ Yet to start | — |
+| 1.4 | Licence and source of the common-password list | ⬜ Yet to start | — |
+| 3.1 | R2 without a card; aioboto3 `endpoint_url` | ⬜ Yet to start | — |
+| 3.3 | Long import vs `max_poll_interval_ms` | ⬜ Yet to start | — |
+| 4.1 | Live Gemini limits per model | ⬜ Yet to start | — |
+| 4.2 | Embedding model in LangChain; reranker RAM/speed; Redis vector-set expiry | ⬜ Yet to start | — |
+| 4.3–4.5 | `langchain[mcp]` contents; nested traces; repeated feedback | ⬜ Yet to start | — |
+| every milestone | Re-read version pins from PyPI / npm / Docker Hub / nodejs.org; OSV | ⬜ due at M1 end | — |
+
+---
+
+## 10. Phase 2: Azure deploy (≈ 17.5 h *estimate*, BUILD_PLAN 9)
+
+Starts after `v1.0`. P2.0 must pass before any Terraform.
+
+| Step | What | Hours | Status | Notes |
+|---|---|---|---|---|
+| P2.0 | Spike: open facts (BYPASSRLS on Azure, pgvector, environment charge, registry, Bastion) | 2 | ⬜ Yet to start | Needs D-03 |
+| P2.1 | Terraform base | 2 | ⬜ Yet to start | — |
+| P2.2 | Network: VNet, subnets, NSG | 1.5 | ⬜ Yet to start | — |
+| P2.3 | PostgreSQL Flexible 18 + migrations job | 2 | ⬜ Yet to start | — |
+| P2.4 | Kafka + Redis VM | 1.5 | ⬜ Yet to start | — |
+| P2.5 | Images: build, Trivy, push by digest | 1 | ⬜ Yet to start | — |
+| P2.6 | Container Apps: api, mcp, worker | 2.5 | ⬜ Yet to start | — |
+| P2.6a | Monitoring: Application Insights + `/ready` alert | not estimated | ⬜ Yet to start | — |
+| P2.7 | Frontend (Static Web Apps) + domain, CORS, CSP | 1.5 | ⬜ Yet to start | — |
+| P2.7a | Turnstile + HSTS | not estimated | ⬜ Yet to start | — |
+| P2.8 | Storage (R2 or fallback) | 0.5 | ⬜ Yet to start | — |
+| P2.9 | CD with OIDC: deploy, destroy, rollback practised | 1.5 | ⬜ Yet to start | — |
+| P2.10 | Smoke + seed: J1–J9 by hand, one live eval | 1 | ⬜ Yet to start | — |
+| P2.11 | Teardown: ₹0 running cost | 0.5 | ⬜ Yet to start | — |
+
+Phase 2 extras (BUILD_PLAN 10: Playwright, Prometheus, Sentry, Testcontainers, promptfoo, backup test, scaling tests) are tracked here once Phase 2 starts.
+
+---
+
+## 11. Change log
+| Date | Change |
+|---|---|
+| 2026-12-24 | Tracker created from BUILD_PLAN v2.1, with status checked against the repo, GitHub (branches, PRs, CI runs) and the local database. Brick 1.1 built and tested locally, not yet merged |
