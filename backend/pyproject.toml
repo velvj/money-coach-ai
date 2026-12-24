@@ -19,6 +19,14 @@ dependencies = [
     "aiokafka==0.15.0",
     "structlog==26.1.0",
     "pgvector==0.5.1",
+    # Tracing (ADR-0006; ARCH 3.2 pins 1.46.1 / 0.67b1, patch-bumped to the latest on 2026-12-24)
+    "opentelemetry-api==1.46.2",
+    "opentelemetry-sdk==1.46.2",
+    "opentelemetry-exporter-otlp-proto-http==1.46.2",
+    "opentelemetry-instrumentation-fastapi==0.67b2",
+    "opentelemetry-instrumentation-psycopg==0.67b2",
+    "opentelemetry-instrumentation-redis==0.67b2",
+    "opentelemetry-instrumentation-httpx==0.67b2",
 ]
 
 [project.scripts]

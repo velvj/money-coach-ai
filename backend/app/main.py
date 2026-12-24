@@ -1,32 +1,41 @@
 """FastAPI entry point. Feature routers are added under /api/v1 as each feature is built."""
 
-import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI
 
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
+from app.core.request_id import install_request_id
 from app.core.settings import get_settings
+from app.core.telemetry import instrument_fastapi, setup_telemetry
 
 settings = get_settings()
 configure_logging(settings.log_level)
 log = structlog.get_logger()
+provider = setup_telemetry("api")
 
-app = FastAPI(title="Money Coach API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    yield
+    if provider is not None:
+        provider.shutdown()  # flush the last spans to Jaeger
+
+
+app = FastAPI(
+    title="Money Coach API",
+    version="0.1.0",
+    lifespan=lifespan,
+    # ADR-0006 uses the OpenTelemetry contrib instrumentation; FastAPI's own telemetry stays off
+    telemetry={"tracing": False, "metrics": False, "logs": False},
+)
 install_error_handlers(app)
-
-
-@app.middleware("http")
-async def request_id(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-    # Until F18 adds OpenTelemetry, request_id is a random ID per request.
-    request.state.request_id = uuid.uuid4().hex
-    structlog.contextvars.bind_contextvars(request_id=request.state.request_id)
-    try:
-        return await call_next(request)
-    finally:
-        structlog.contextvars.clear_contextvars()
+install_request_id(app)
+if provider is not None:
+    instrument_fastapi(app, provider)
 
 
 @app.get("/health", tags=["ops"])

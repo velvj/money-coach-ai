@@ -13,6 +13,7 @@ import structlog
 
 from app.core.logging import configure_logging
 from app.core.settings import get_settings
+from app.core.telemetry import setup_telemetry
 
 HEARTBEAT = Path("/tmp/worker-heartbeat")  # noqa: S108 - inside the container only
 INTERVAL_S = 5
@@ -20,6 +21,7 @@ INTERVAL_S = 5
 
 async def run() -> None:
     configure_logging(get_settings().log_level)
+    provider = setup_telemetry("worker")  # ADR-0006; consumer spans arrive with M3
     log = structlog.get_logger()
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
@@ -33,6 +35,8 @@ async def run() -> None:
         except TimeoutError:
             pass
     log.info("worker.stopped")
+    if provider is not None:
+        provider.shutdown()
 
 
 def healthcheck(max_age_s: int = 30) -> int:
