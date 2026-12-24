@@ -4,6 +4,8 @@
 - Date: 2026-12-15
 - Deciders: project owner
 
+> **Amendment (2026-12-24): gRPC export on Azure.** Phase 2 sends traces to Application Insights through the Container Apps managed OpenTelemetry agent, which "only supports the gRPC transport protocol" ([docs](https://learn.microsoft.com/en-us/azure/container-apps/opentelemetry-agents)). The app exports over OTLP/HTTP, so Phase 2 also adds the gRPC exporter package and a setting that picks it; changing the endpoint alone is not enough. Phase 1 (OTLP/HTTP to Jaeger) and the instrumentation don't change. See `ARCHITECTURE.md` section 12.5.
+
 ## Context and problem statement
 A request in Money Coach crosses several processes: api → outbox table → relay → Kafka → worker, and api → MCP server → Gemini. The design only carried a hand-rolled `request_id` through logs and Kafka headers. That links log lines, but gives no timings per step and is not the tool industry teams use. The owner wants industry-standard tools for interviews and learning, at ₹0 and within the 3 GB Docker limit.
 
@@ -66,7 +68,7 @@ The custom request-ID plumbing is removed.
 - **Privacy (BR-SG2):** span attributes never contain prompt, chat or transaction-description text, and database spans record statements without parameter values.
 
 ## Consequences
-- Easier: one trace shows the full import path with timings; Phase 2 only changes the exporter endpoint.
+- Easier: one trace shows the full import path with timings; Phase 2 only changes the exporter (endpoint and, on Azure, the protocol; see the amendment).
 - Harder: one more container; the outbox needs manual context propagation.
 - Neutral: the browser is not instrumented in Phase 1 (the trace starts at the API).
 - Revisit when: Kafka conventions become stable (rename attributes), or metrics are added (Phase 2: Prometheus).
