@@ -28,7 +28,7 @@ The plan says **what** each brick is and **when it is done**. This file says **w
 ### 2.1 Overall
 | Part | Items | ✅ Completed | 🟡 Partial | ⛔ Blocked | ⬜ Yet to start | Done |
 |---|---|---|---|---|---|---|
-| **Phase 1: local v1.0** | 40 bricks | 5 | 3 | 0 | 32 | `█░░░░░░░░░` **12.5 %** |
+| **Phase 1: local v1.0** | 40 bricks | 6 | 3 | 0 | 31 | `█▌░░░░░░░░` **15 %** |
 | **Phase 2: Azure** | 14 steps | 0 | 0 | 0 | 14 | `░░░░░░░░░░` **0 %** |
 
 "Done" counts ✅ only. Partial bricks are not counted until they are complete.
@@ -37,19 +37,19 @@ The plan says **what** each brick is and **when it is done**. This file says **w
 | Milestone | Bricks | ✅ | 🟡 | ⬜ | Base hours (PRD 15.1) | Status | The app can, when done |
 |---|---|---|---|---|---|---|---|
 | Stage 0: Ground | 0.1–0.7 (7) | 5 | 1 | 1 | ≈ 1.5 (plan) | 🟡 Partially completed | Run on PG 18, live in a public repo with CI |
-| **M1: Foundation** | 1.1–1.7 (7) | 0 | 2 | 5 | 19 | 🟡 Partially completed | Sign up, log in (user and admin), trace in Jaeger; every table exists, isolation proven |
+| **M1: Foundation** | 1.1–1.7 (7) | 1 | 2 | 4 | 19 | 🟡 Partially completed | Sign up, log in (user and admin), trace in Jaeger; every table exists, isolation proven |
 | M2: Core money app | 2.1–2.10 (10) | 0 | 0 | 10 | 21 | ⬜ Yet to start | Onboard, money sheet, two currencies, sample data, cached dashboard + fake AI explanation |
 | M3: Async pipeline | 3.1–3.5 (5) | 0 | 0 | 5 | 18.5 | ⬜ Yet to start | Background CSV import, auto-categorise, budget alerts, export; survives crashes and bad messages |
 | M4: AI layer | 4.1–4.7 (7) | 0 | 0 | 7 | 22 | ⬜ Yet to start | Coach with correct numbers and cited guides, confirm-click budgets, refuses advice, evals pass |
 | M5: Admin, CI, ship | 5.1–5.4 (4) | 0 | 0 | 4 | 8 | ⬜ Yet to start | Admin console, full CI, forgot password, reviewed, demo video, tag `v1.0` |
-| **Total** | **40** | **5** | **3** | **32** | **88.5** base · **≈ 115–120** with the plan's extras (BUILD_PLAN 5.5) | | ≈ 7–8 weeks at 4 h/day |
+| **Total** | **40** | **6** | **3** | **31** | **88.5** base · **≈ 115–120** with the plan's extras (BUILD_PLAN 5.5) | | ≈ 7–8 weeks at 4 h/day |
 
 ### 2.3 Where we are now
 | | |
 |---|---|
-| **Current brick** | **1.2 Platform core**: built and tested on your laptop, branch `feature/1.2-platform-core`; **not committed yet**, waits for your OK to commit, push and open the PR. 1.1 still waits for your explanation and D-01 |
-| **Branches on GitHub** | `main` = `6193ffe` · `dev` = `ea8b9ee` (PR #12 merged) · `feature/0-dependabot` = `0a38d3c` (no PR yet) |
-| **Last green CI** | `dev` push after PR #12, 2026-12-24 07:21 UTC ([run 51535133358](https://github.com/velvj/money-coach-ai/actions/runs/51535133358)) |
+| **Current brick** | **1.3 Tracing + logs**: built and tested on your laptop, branch `feature/1.3-tracing`; **not committed yet**, waits for your commit, push and PR. 1.1 still waits for your explanation and D-01 |
+| **Branches on GitHub** | `main` = `6193ffe` · `dev` = `9873687` (PR #13 merged) · `feature/0-dependabot` = `0a38d3c` (no PR yet) · `feature/1.1-schema` and `feature/1.2-platform-core` deleted after merge |
+| **Last green CI** | `dev` push after PR #13, 2026-12-24 09:22 UTC ([run 51554722831](https://github.com/velvj/money-coach-ai/actions/runs/51554722831)) |
 | **Open blockers** | 0 blocking a brick · 3 owner actions + 4 doc updates open (section 4) |
 
 ---
@@ -64,8 +64,8 @@ In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number.
 | 2 | 1.1 `[You]` part: explain one policy (`transactions_owner`) and one composite FK (`transactions_category_fkey`) in your own words | You | — | — |
 | 3 | Stage 0 owner actions: A-02 to A-04 (section 4) | You | ≈ 0.5 | — |
 | 4 | 0.1: write `docs/explain/F1.md` + one hand change in F1 | You | — | — |
-| 5 | **1.2 Platform core**: built and tested locally; left = commit → push → PR → CI green → merge (with your yes) | Claude | ≈ 2 (*estimate*) | 1.1 merged ✅ |
-| 6 | **1.3 Tracing + logs** (F18 part 1) | Claude | 2 | 1.2 |
+| 5 | ~~**1.2 Platform core**~~ ✅ merged by you by hand (PR #13, 2026-12-24) | Claude | ≈ 2 (*estimate*) | — |
+| 6 | **1.3 Tracing + logs** (F18 part 1): built and tested locally; left = commit → push → PR → CI green → merge | Claude | 2 | 1.2 ✅ |
 | 7 | **1.4 Auth backend** (F2): JWT + refresh rotation core is yours | Claude + **You** | 4 + JWT keys | 1.3 |
 | 8 | 1.5 Frontend foundation | Claude | ≈ 3 (*estimate*) | 1.4 |
 | 9 | 1.6 Auth screens (S1, S2) | Claude | — | 1.5 |
@@ -86,7 +86,7 @@ In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number.
 | D-01 | DB_DESIGN §3.2, §4 heading and §11 still say "migration **0001**" creates the tables; after Q6 they are in **0002** | Doc update | 1.1 | Claude, with your OK | Edit the 3 lines in DB_DESIGN (v1.14) | 2026-12-24 | Open |
 | D-02 | PRD 15.1 still lists the old M2 order and not the new bricks (1.2, 1.5, 2.7, 2.8, 4.1) and their hours (BUILD_PLAN 11) | Doc update | M2 planning | Claude, with your OK | Edit PRD 15.1 | 2026-12-23 | Open |
 | D-03 | ARCH 12.5 + ADR-0010 do not yet describe the chosen Azure shape (hybrid, demo-on-demand, registry, OIDC deploy) (BUILD_PLAN 11) | Doc update | P2.0 | Claude, with your OK | Edit ARCH 12.5 and ADR-0010 | 2026-12-23 | Open |
-| D-04 | Found in 1.2: ARCH 3.2 does not list `greenlet` 3.5.6, which SQLAlchemy's async engine needs (added through `sqlalchemy[asyncio]`); ARCH 4 does not list the new `core/pagination.py`, `core/concurrency.py`, `events/cloudevents.py` and the `/problems/<name>` problem-type format | Doc update | 1.2 | Claude, with your OK | Edit ARCH 3.2 and 4 (and section 8 for the problem-type format) | 2026-12-24 | Open |
+| D-04 | Found while building: (1.2) ARCH 3.2 does not list `greenlet` 3.5.6, which SQLAlchemy's async engine needs (added through `sqlalchemy[asyncio]`); ARCH 4 does not list `core/pagination.py`, `core/concurrency.py`, `core/request_id.py`, `events/cloudevents.py` or the `/problems/<name>` problem-type format. (1.3) ARCH 3.2 pins OpenTelemetry 1.46.1 / 0.67b1, now 1.46.2 / 0.67b2 (patch bump, PyPI 2026-12-24); its "async psycopg **Unverified**" note can become verified; FastAPI 0.168 has native tracing, switched off because ADR-0006 chose the contrib instrumentation | Doc update | 1.2, 1.3 | Claude, with your OK | Edit ARCH 3.2, 4 and 8 | 2026-12-24 | Open |
 
 Nothing above stops the next brick (1.3). A-02 to A-04 must be closed before Stage 0 can be marked completed.
 
@@ -126,8 +126,8 @@ Who: `[C]` Claude writes, you review · `[Y]` you hand-write · `[C+Y]` both. Fu
 | Brick | What | Who | Hours | Status | Evidence / what is left | Done on |
 |---|---|---|---|---|---|---|
 | 1.1 | **Whole schema:** migration 0002, 29 tables, RLS on 18, definer functions, grants, role timeouts, models, DB tests | C + Y explains | ≈ 5.5 | 🟡 Partially completed | **Done (2026-12-24):** merged into `dev` by PR #12 (`ea8b9ee`), CI green ([PR run 51534864693](https://github.com/velvj/money-coach-ai/actions/runs/51534864693)); 29 tables, 18 with forced RLS, 22 policies, 3 definer functions owned by `mc_definer`; role timeouts in `bootstrap.sql`; 29 models; **120 DB tests pass**, ruff + mypy clean; RLS switched off on one table made the tests fail (they catch leaks). **Left:** your explanation of one policy + one composite FK; D-01 | — |
-| 1.2 | Platform core: session sets `app.user_id`, cursor helper, `If-Match`, idempotency, `outbox.write()`, problem types, test fixtures | C | ≈ 2 *est* | 🟡 Partially completed | **Built (2026-12-24), local branch `feature/1.2-platform-core`:** `core/db.py` (`user_transaction`, `run_as`: busy DB retried once then 503), `core/pagination.py`, `core/concurrency.py` (`If-Match` 428/412/404), `core/idempotency.py` (Redis `idem:`, 400/422/409), `events/outbox.py` (bump-last **enforced**: any write after the bump is refused), `events/cloudevents.py`, 11 problem types in `core/errors.py`, async test fixtures. **65 new tests; 186 pass** (`-m "not integration"`), ruff + mypy + pip-audit clean; 5 deliberate breaks each made tests fail. Fixed on the way: `greenlet` was missing, so the async engine could never have run (D-04). **Left:** commit → push → PR → CI green → merge | — |
-| 1.3 | Tracing + logs (F18 part 1): OpenTelemetry → Jaeger, redaction, `request_id` = trace ID | C | 2 | ⬜ Yet to start | Pre-check: async psycopg spans (BUILD_PLAN 8) | — |
+| 1.2 | Platform core: session sets `app.user_id`, cursor helper, `If-Match`, idempotency, `outbox.write()`, problem types, test fixtures | C | ≈ 2 *est* | ✅ Completed | Merged into `dev` by PR #13 (`9873687`), CI green ([PR run 51554535392](https://github.com/velvj/money-coach-ai/actions/runs/51554535392), [dev run 51554722831](https://github.com/velvj/money-coach-ai/actions/runs/51554722831)). `core/db.py` (`user_transaction`, `run_as`: busy DB retried once then 503), `core/pagination.py`, `core/concurrency.py` (`If-Match` 428/412/404), `core/idempotency.py` (Redis `idem:`, 400/422/409), `events/outbox.py` (bump-last enforced), `events/cloudevents.py`, 11 problem types, async test fixtures. 65 new tests, 186 pass; 5 deliberate breaks each made tests fail; a query with no `WHERE` returns only user A's rows. `greenlet` added (D-04 open for the docs) | 2026-12-24 |
+| 1.3 | Tracing + logs (F18 part 1): OpenTelemetry → Jaeger, redaction, `request_id` = trace ID | C | 2 | 🟡 Partially completed | **Built (2026-12-24), local branch `feature/1.3-tracing`:** `core/telemetry.py` (OTLP/HTTP → Jaeger; FastAPI, psycopg, redis, httpx; `/health` not traced; every URL query value masked), `core/request_id.py` (`request_id` = trace ID), `core/logging.py` (`trace_id`/`span_id` on every line; password/token/cookie/authorization/secret redacted), 500s now logged with the same `request_id`; worker and mcp set up too. **"Done when" met:** a test shows the log line, the error answer and the span share one trace ID; live, `GET /nope?email=…` answered `request_id` `934d619d…`, the same trace ID in Jaeger, with the URL as `?email=REDACTED`. **28 new tests; 214 pass**, ruff + mypy + pip-audit clean; 5 deliberate breaks each made tests fail. **Left:** commit → push → PR → CI green → merge | — |
 | 1.4 | Auth backend (F2): keys, security, **JWT + refresh rotation `[You]`**, deps, rate limits, common-password list, endpoints | C+Y | 4 + keys | ⬜ Yet to start | Pre-check: licence of the password list | — |
 | 1.5 | Frontend foundation: Stitch pages, 3D pictures, tokens, layouts, S20 states, `formatINR`, codegen, re-auth, lazy routes | C | ≈ 3 *est* | ⬜ Yet to start | — | — |
 | 1.6 | Auth screens: S1 Sign up, S2 Log in | C | — | ⬜ Yet to start | — | — |
@@ -232,7 +232,7 @@ Design: all 25 approved Stitch pages exist (checked 2026-12-23). A screen is ✅
 | Before | Check | Status | Result |
 |---|---|---|---|
 | 1.1 | Whole DDL on PG 18 (the SQL had never run) | ✅ Completed | Ran as written, no DDL change needed (2026-12-24). One model fix: the generated search columns can be NULL |
-| 1.3 | Async psycopg spans | ⬜ Yet to start | — |
+| 1.3 | Async psycopg spans | ✅ Completed | Works: SQLAlchemy's async psycopg connections are traced, in the request's trace, with SQL text but no parameter values (`tests/db/test_tracing_db.py`, 2026-12-24). No manual spans needed |
 | 1.4 | Licence and source of the common-password list | ⬜ Yet to start | — |
 | 3.1 | R2 without a card; aioboto3 `endpoint_url` | ⬜ Yet to start | — |
 | 3.3 | Long import vs `max_poll_interval_ms` | ⬜ Yet to start | — |
@@ -271,6 +271,8 @@ Phase 2 extras (BUILD_PLAN 10: Playwright, Prometheus, Sentry, Testcontainers, p
 ## 11. Change log
 | Date | Change |
 |---|---|
+| 2026-12-24 | Brick 1.3 built and tested locally (28 new tests, 214 pass; live trace in Jaeger matches `request_id`); 🟡 until merged. Pre-check "async psycopg spans" ✅. D-04 extended |
+| 2026-12-24 | Brick 1.2 merged into `dev` by you by hand (PR #13, `9873687`, CI green) → ✅. Phase 1 now 6 ✅ (15 %) |
 | 2026-12-24 | Brick 1.2 built and tested locally (65 new tests, 186 pass); 🟡 until merged. New doc item D-04 (greenlet + new core files) |
 | 2026-12-24 | Brick 1.1 merged into `dev` (PR #12, `ea8b9ee`, CI green); stays 🟡 until your explanation and D-01 are done |
 | 2026-12-24 | A-01 cleared: ruleset `protect-main-and-dev` active on `main` and `dev` (checked through the GitHub API) |
