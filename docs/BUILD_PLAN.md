@@ -1,11 +1,11 @@
 # Money Coach: Build Plan, brick by brick (scratch → local v1.0 → Azure)
 
-**v2.0 · 2026-12-23** · Plan only. Nothing here is built until the owner says go, one brick at a time.
-v2 replaces v1's milestone summary with: a bottleneck check (section 2), the layer order (section 3), and every brick in build order (sections 5–8). The deploy part and the decisions of v1 are kept (sections 9–11).
+**v2.1 · 2026-12-24** · Plan only. Nothing here is built until the owner says go, one brick at a time.
+v2 replaces v1's milestone summary with: a bottleneck check (section 2), the layer order (section 3), and every brick in build order (sections 5–8). The deploy part and the decisions of v1 are kept (sections 9–11). v2.1 adds the eight decisions of the 2026-12-24 coverage check to bricks 1.4, 1.5, 1.6, 5.3 and 5.4 and to Phase 2 (Q11–Q18).
 
 | | |
 |---|---|
-| Sources (in this order) | `PRD.md` v1.13 · `ARCHITECTURE.md` v1.12 · `DB_DESIGN.md` v1.12 · ADRs 0001–0012 · `GAPS.md` §6 · the code in this folder · Stitch project `13412987854438982072` |
+| Sources (in this order) | `PRD.md` v1.14 · `ARCHITECTURE.md` v1.14 · `DB_DESIGN.md` v1.12 · ADRs 0001–0012 · `GAPS.md` §6 · the code in this folder · Stitch project `13412987854438982072` |
 | Skills used | `money-coach-architecture` (design + review), `claude-code-ui-ux-skill` (screen map, UX gate), `design-postgres-tables` (schema brick) |
 | Rule | **The docs win.** This plan orders the work. Where it changes an order or adds a brick, the reason and the owner's decision are given (section 11) |
 
@@ -62,7 +62,7 @@ Each item was checked in the docs or the code. The solution is built into the br
 
 ### 3.2 Learning loop (PRD 15.2) and definition of done
 - Before: 5-minute brief. Build: Claude writes boilerplate, the owner writes the **marked** core. After: 15–20 minute explanation → owner writes `docs/explain/F<n>.md` → owner makes one hand change.
-- Done = PRD acceptance tests pass · ruff + mypy strict + pytest + frontend typecheck green locally and in CI · RLS/cross-user test for every new endpoint · screen matches its Stitch page with empty/loading/error states · trace ID in logs, no amounts/descriptions/tokens in logs or spans · one commit, made only when the owner asks.
+- Done = PRD acceptance tests pass · ruff + mypy strict + pytest + frontend typecheck green locally and in CI · RLS/cross-user test for every new endpoint · screen matches its Stitch page with empty/loading/error states · trace ID in logs, no amounts/descriptions/tokens in logs or spans · one feature branch per brick, merged into `dev` by a pull request (CLAUDE.md); every commit and push only with the owner's yes.
 
 ---
 
@@ -91,8 +91,8 @@ Each item was checked in the docs or the code. The solution is built into the br
 | 0.2 | `[Claude]` Compose + CI image → `pgvector/pgvector:1.0.0-pg18` (Q2); drop only the pg volume; bootstrap → `upgrade head` → `downgrade base` → `upgrade head` | Round-trip passes on 18; `SELECT uuidv7()` works |
 | 0.3 | `[Claude]` Fix drift: MCP port 8100 in compose (ARCH 2.2, 10.3); `.gitignore` adds `*.tfstate*`, `.terraform/` (ADR-0010); update the `0001` docstring to "whole schema in 0002" (Q6) | Stack healthy |
 | 0.4 | `[Claude]` Doc updates, each shown first: ADR-0005, ARCH 3.1, DB_DESIGN engine line (PG 18); ARCH 12.2 Kafka healthcheck (`nc -z`) | Owner OK |
-| 0.5 | First commit on `main` (owner's OK) | `git log` has 1 commit |
-| 0.6 | `[You + Claude]` Public repo `money-coach`: push protection, CodeQL default setup, Dependabot (`uv`, `npm`, `github-actions`, `docker`) (ADR-0009) | A fake key in the GitHub secret format is blocked on push |
+| 0.5 | First commit on `main` (owner's OK; done: `6193ffe`) | `git log` has 1 commit |
+| 0.6 | `[You + Claude]` Public repo **`velvj/money-coach-ai`** (owner's repo, 2026-12-23): push protection, CodeQL default setup, Dependabot (`uv`, `npm`, `github-actions`, `docker`) (ADR-0009); push `main`, create and push `dev`; branch protection on `main` and `dev` (PR + green CI required, no force-push) — every push with the owner's yes | A fake key in the GitHub secret format is blocked on push; `main` and `dev` exist on GitHub |
 | 0.7 | `[Claude]` Minimal CI: least-privilege permissions, SHA-pinned actions; ruff → mypy → pytest with Postgres 18 + Redis service containers (bootstrap via `psql -v … -f db/bootstrap.sql`); frontend `npm ci` → typecheck → build | First green run |
 
 ### M1 — Foundation (database → platform → auth → shell)
@@ -101,9 +101,9 @@ Each item was checked in the docs or the code. The solution is built into the br
 | **1.1 Whole schema** (≈ 5.5 h, the DB items in PRD 15.1) | DB | `[Claude]` Migration `0002_core_schema` as `mc_owner`, exactly DB_DESIGN §4–§6: 29 tables in FK order — `auth` (users + `users_guard` trigger, refresh_tokens, deleted_users) → `money` (data_versions, templates, categories, import_jobs, export_jobs, transactions, deleted_fingerprints, user_rules, merchant_category_cache, fx_rates, budgets, alerts, notifications) → `ai` (chat_threads, chat_messages, user_memories, knowledge_docs, doc_chunks, merchant_embeddings, eval_runs, llm_usage, guardrail_events) → `ops` (outbox, processed_messages, dead_letters, audit_log); RLS ENABLE + FORCE + policies; `app.current_user_id()`, `app.is_admin()`, `auth_api.login_lookup/refresh_lookup`, `admin_api.user_overview`; grants per role (§6.1–6.2); role timeouts; SQLAlchemy models with the naming convention | Every DB_DESIGN §13 test passes: RLS isolation on all 18 RLS tables (and fail-closed without `app.user_id`), catalog check (ENABLE + FORCE + ≥ 1 policy), composite FK, role limits, CHECKs, FK-index check, migration round-trip. **`[You]` read and explain one policy and one composite FK** |
 | 1.2 Platform core (≈ 2 h *estimate*) | Backend | `[Claude]` `core/db.py`: one session per request that sets `app.user_id` / `app.role` inside the transaction; cursor helper (opaque base64, page size + 1 row, LR1–LR3); `If-Match` helper (428/412/404, D8); idempotency-key helper (Redis `idem:`); `outbox.write()` helper enforcing the MM5 order (data → outbox → version bump last); RFC 9457 problem types list; test fixtures (test DB, users A and B, `as_user()`) | Unit tests for each helper; a sample query under RLS returns only user A's rows |
 | 1.3 Tracing + logs (F18 part 1, 2 h) | Backend | `[Claude]` OpenTelemetry → Jaeger (FastAPI, psycopg, redis, httpx); structlog redaction; SQLAlchemy `hide_parameters=True`; `request_id` = trace ID | A request's trace ID is the same in the log line and in Jaeger; check async psycopg spans (ARCH 3.2 Unverified) |
-| 1.4 Auth backend (F2, 4 h + JWT keys) | Backend | `uv run task keys` (Ed25519 per token type, ADR-0008) `[Claude]`; `core/security.py` (pwdlib Argon2, PyJWT EdDSA, `aud`/`typ`) `[Claude]`; **JWT issue/verify + refresh rotation with reuse detection `[You]`**; `core/deps.py` (`get_current_user` + Redis 60 s active flag → 403 `account-disabled`, `require_user`, `require_admin`) and `core/ratelimit.py` `[Claude]`; endpoints signup, login, refresh (CSRF header, `FOR NO KEY UPDATE` + atomic `UPDATE … RETURNING`, ARCH 11), logout (blacklist), `POST /auth/password` | All PRD F2 acceptance tests (incl. 6th try → 429, reuse → family revoked, disabled: wrong pw → generic, right pw → 403, refresh → 403) |
-| 1.5 Frontend foundation (≈ 3 h *estimate*) | Frontend | `[Claude]` Pull the approved pages with the Stitch MCP (`get_screen`) into `D:\CODE\money-coach-screens\`; download each approved 3D picture once (the newer pages use private Stitch image URLs) → 512 px WebP in `frontend/src/assets/3d/`; Tailwind tokens (Navy & Coral, Plus Jakarta Sans + Inter, 12 px corners, 52/44 px controls); `AppLayout` (sidebar, bell slot, account menu with Log out), `AdminLayout`; S20 shared states (toasts with `aria-live`, skeletons, 404, 403, error page with `request_id` + SR4 help line, session-expired, disabled-account); `formatINR` (Indian grouping, true minus `−₹`, SR1/SR2) with unit tests; codegen script; `baseApi` re-auth (one shared refresh, Web Locks + BroadcastChannel) | 404/403/error pages match their Stitch pages at 1440 and 375 px; Vitest for `formatINR` and re-auth |
-| 1.6 Auth screens (F2) | Frontend | `[Claude]` S1 Sign up, S2 Log in (rate-limit, disabled message; user → onboarding/return page; admin → `/admin/users` placeholder, BR-A10, fix §7.2) | J1 sign-up step and J7 silent refresh work in the browser |
+| 1.4 Auth backend (F2, 4 h + JWT keys) | Backend | `uv run task keys` (Ed25519 per token type, ADR-0008) `[Claude]`; `core/security.py` (pwdlib Argon2, PyJWT EdDSA, `aud`/`typ`) `[Claude]`; **JWT issue/verify + refresh rotation with reuse detection `[You]`**; `core/deps.py` (`get_current_user` + Redis 60 s active flag → 403 `account-disabled`, `require_user`, `require_admin`) and `core/ratelimit.py` (login per email + IP **and per IP**, sign-up per IP) `[Claude]`; common-password check with a list file in the repo (pick a public list and check its licence first) `[Claude]`; endpoints signup, login, refresh (CSRF header, `FOR NO KEY UPDATE` + atomic `UPDATE … RETURNING`, ARCH 11), logout (blacklist), `POST /auth/password` | All PRD F2 acceptance tests (incl. 6th try → 429, 21st failed login from one IP → 429, common password refused, reuse → family revoked, disabled: wrong pw → generic, right pw → 403, refresh → 403) |
+| 1.5 Frontend foundation (≈ 3 h *estimate*) | Frontend | `[Claude]` Pull the approved pages with the Stitch MCP (`get_screen`) into `D:\CODE\money-coach-screens\`; download each approved 3D picture once (the newer pages use private Stitch image URLs) → 512 px WebP in `frontend/src/assets/3d/`; Tailwind tokens (Navy & Coral, Plus Jakarta Sans + Inter, 12 px corners, 52/44 px controls); `AppLayout` (sidebar, bell slot, account menu with Log out), `AdminLayout`; S20 shared states (toasts with `aria-live`, skeletons, 404, 403, error page with `request_id` + SR4 help line, session-expired, disabled-account); `formatINR` (Indian grouping, true minus `−₹`, SR1/SR2) with unit tests; codegen script; `baseApi` re-auth (one shared refresh, Web Locks + BroadcastChannel); lazy routes, so each page's code loads when it is opened (Q18) | 404/403/error pages match their Stitch pages at 1440 and 375 px; Vitest for `formatINR` and re-auth |
+| 1.6 Auth screens (F2) | Frontend | `[Claude]` S1 Sign up (incl. "too common" password message), S2 Log in (rate-limit, disabled message; user → onboarding/return page; admin → `/admin/users` placeholder, BR-A10, fix §7.2) | J1 sign-up step and J7 silent refresh work in the browser |
 | 1.7 Ops + seed 1 (F18 part 2, F17 step 1) | Backend | `[Claude]` `/ready` (Postgres, Redis, Kafka, outbox backlog); `cli.py create-admin` (BR-A9); `seed` step 1 (admin + test users, fixed UUIDs) | **M1 done:** log in as a seeded user and as admin; `/ready` green; trace in Jaeger. `docker stats` recorded |
 
 ### M2 — Core money app (owner's patterns first)
@@ -145,8 +145,8 @@ Each item was checked in the docs or the code. The solution is built into the br
 |---|---|---|---|
 | 5.1 F16 Admin (2 h) | Backend → Frontend | `[Claude]` admin endpoints (ARCH 8 Admin row) through `admin_api` functions and admin response schemas with no money data (BR-AD1); disable/enable clears `user:active`; `audit_log` writes; S15–S19 (UTC headers SR3, skeletons SR5, searches), admin account menu "Change password" dialog (BR-A10); S2 admin route goes to S15 | PRD F16 acceptance: user → 403 on every admin API; disabled within 60 s; no amounts, descriptions or chat text in any admin response |
 | 5.2 F19 Full CI (2 h + 2 h security) | CI | `[Claude]` integration job (Postgres, Redis, Kafka service containers), recorded evals, frontend lint + Vitest + msw, migration round-trip, RLS catalog check, image build → Trivy (SHA-pinned action, digest-pinned image), pip-audit, `npm audit --omit=dev` | All jobs green; `grep` finds every third-party action pinned to a 40-char SHA |
-| 5.3 F20 Forgot/reset (P1, 0.5 h) | Backend → Frontend | `[Claude]` `POST /auth/forgot`, `/auth/reset` (15 min single-use, link in server log); S3 | J10; first to cut if behind |
-| 5.4 Ship (10 h review + ≈ 4 h) | All | Full review against PRD (fresh reviewer), NFR measurement (p95 targets, first coach sentence < 3 s), accessibility pass, README (diagram, eval table, decisions), 3–5 minute demo video, tag `v1.0` | Owner can explain every feature in 2 minutes (PRD 14) |
+| 5.3 F20 Forgot/reset (P1, 0.5 h) | Backend → Frontend | `[Claude]` `POST /auth/forgot`, `/auth/reset` (15 min single-use, link in server log); limits of 3 per email and 10 per IP each hour; common-password check; S3 | J10; first to cut if behind |
+| 5.4 Ship (10 h review + ≈ 4 h) | All | Full review against PRD (fresh reviewer), NFR measurement (p95 targets, first coach sentence < 3 s, **page load with Lighthouse on the built app: LCP ≤ 2.5 s**), accessibility pass, README (diagram, eval table, decisions), 3–5 minute demo video, tag `v1.0` | Owner can explain every feature in 2 minutes (PRD 14) |
 
 **Cut order if behind (PRD 15.1):** F20 → knowledge-library upload UI → DLQ retry button → merge budget-alerts into the import worker → MCP as plain functions. **Never cut:** auth, ownership, Kafka import + outbox + DLQ, cache invalidation, hybrid search, guardrails, evals.
 
@@ -218,6 +218,7 @@ Each page is ported by hand into React (never pasted), wired to generated hooks,
 | every milestone | Re-read pins from PyPI / npm / Docker Hub / nodejs.org; OSV | Patch bump inside the same decision |
 | 1.1 | Whole DDL on PG 18 (the SQL has never run) | Fix the DDL and DB_DESIGN together, owner's OK |
 | 1.3 | Async psycopg spans | Manual spans in repositories |
+| 1.4 | Licence and source of the common-password list | Pick another public list |
 | 3.1 | R2 without a card; aioboto3 `endpoint_url` | Local storage (already designed) |
 | 3.3 | Long import vs `max_poll_interval_ms` | Tune 15 / 10 minutes |
 | 4.1 | Live Gemini limits per model | Lower caps; live evals over 2 days |
@@ -253,7 +254,7 @@ Each page is ported by hand into React (never pasted), wired to generated hooks,
 | Static Web Apps Free | 100 GB/month, 2 custom domains, free TLS | [plans](https://learn.microsoft.com/azure/static-web-apps/plans), [quotas](https://learn.microsoft.com/azure/static-web-apps/quotas) |
 | Event Hubs for Kafka (not used) | needs Standard tier or higher | [Kafka overview](https://learn.microsoft.com/azure/event-hubs/azure-event-hubs-apache-kafka-overview) |
 
-**Verify in P2.0 (not guessed):** the Container Apps environment's own hourly charge; registry (recommendation: GitHub Container Registry, free for public images); pgvector version on Azure PG 18; whether Azure allows `BYPASSRLS` roles (`mc_owner`, `mc_jobs`, `mc_definer`, ADR-0011); Bastion cost.
+**Verify in P2.0 (not guessed):** the Container Apps environment's own hourly charge; registry (recommendation: GitHub Container Registry, free for public images); pgvector version on Azure PG 18; whether Azure allows `BYPASSRLS` roles (`mc_owner`, `mc_jobs`, `mc_definer`, ADR-0011); Bastion cost; price per run of the availability test, and whether the managed OpenTelemetry agent is still in preview (ARCH 12.5).
 
 ### 9.3 Steps
 | Step | What | Done when |
@@ -265,12 +266,14 @@ Each page is ported by hand into React (never pasted), wired to generated hooks,
 | P2.4 Kafka + Redis VM (1.5 h) | Cloud-init: Docker + a compose file with kafka (+ volume init) and redis on the managed disk | Kafka smoke test passes from the VNet |
 | P2.5 Images (1 h) | CI builds the image, Trivy scan, push by digest | Digest recorded |
 | P2.6 Container Apps (2.5 h) | api (external), mcp (internal), worker (none); secrets as Container Apps secrets; uvicorn trusts forwarded IPs only from the environment's network (ARCH 12.5) | `/ready` green; coach streams sentence by sentence |
+| P2.6a Monitoring (*hours not estimated*) | Log Analytics + Application Insights in Terraform; managed OpenTelemetry agent; gRPC exporter picked by a setting (ADR-0006 amendment); one availability test on `/ready` with an email alert (ARCH 12.5) | One trace from api to worker is visible in Application Insights; stopping the API sends the email |
 | P2.7 Frontend + domain (1.5 h) | SWA Free; Cloudflare DNS `app.` + `api.` (same site for the `SameSite=Strict` cookie); CORS allow-list; CSP | Silent refresh after 15 minutes works |
+| P2.7a Turnstile + HSTS (*hours not estimated*) | Turnstile on sign-up and on login after several wrong tries (set the number here), token checked by the API, CSP hosts, test keys in CI; HSTS on API and website, one day at first (ARCH 12.5) | Sign-up without a valid token is refused; both addresses send the HSTS header |
 | P2.8 Storage (0.5 h) | R2 bucket (or the 3.1 fallback), private | Import, export, signed link work |
-| P2.9 CD (1.5 h) | GitHub Actions with OIDC federated credentials: manual `deploy` (build → scan → push → `terraform apply`) and `destroy` | One-click deploy and destroy |
+| P2.9 CD (1.5 h) | GitHub Actions with OIDC federated credentials: manual `deploy` (takes a git tag; build → scan → push → `terraform apply`) and `destroy`. **Rollback = `deploy` with the last good tag**, which reuses its recorded image digest; no database downgrade (ARCH 12.5) | One-click deploy and destroy; one rollback practised and timed |
 | P2.10 Smoke + seed (1 h) | `seed` + `create-admin` as jobs; J1–J9 by hand; one live eval | Checklist done, screenshots in README |
 | P2.11 Teardown (0.5 h) | Azure rows in ARCH 12.4 runbook; `terraform destroy`; Cost Management shows nothing billable left (ADR-0010) | ₹0 running cost |
-| | **Total** | **≈ 17.5 h** (*estimate*) |
+| | **Total** (without P2.6a and P2.7a, not estimated yet) | **≈ 17.5 h** (*estimate*) |
 
 **Demo routine:** `deploy` ~30 minutes before a demo, `destroy` after; data is synthetic and re-seeded.
 
@@ -279,7 +282,7 @@ Each page is ported by hand into React (never pasted), wired to generated hooks,
 
 ---
 
-## 11. Decisions behind this plan (2026-12-23, owner chose the recommended answer each time)
+## 11. Decisions behind this plan (2026-12-23 and 2026-12-24, owner chose the recommended answer each time)
 | # | Question | Decision |
 |---|---|---|
 | Q1 | Where the plan lives | `docs/BUILD_PLAN.md` |
@@ -291,6 +294,15 @@ Each page is ported by hand into React (never pasted), wired to generated hooks,
 | Q7 | Layer order inside a feature | **Backend first**: repository → service → API + tests → codegen → screen |
 | Q8 | M2 order | **F5a (owner's CRUD) first**, then F6 (owner's screen), F3, F4, F5b |
 | Q9 | Plan file | This file, rewritten as v2 |
+| Q10 | Branch flow | `feature/<brick>-<name>` from `dev` → PR (CI green, squash) → `dev`; at each milestone `dev` → PR → `main` + tag `v0.1` … `v1.0`; details in `CLAUDE.md` |
+| Q11 | More sign-in limits | 20 failed logins per IP per 15 min; forgot password 3 per email and 10 per IP per hour |
+| Q12 | CAPTCHA | Cloudflare Turnstile in Phase 2 |
+| Q13 | Password rules | Refuse common passwords; keep the 10-character minimum |
+| Q14 | Rollback | Deploy the last good version again; never downgrade the live database |
+| Q15 | Azure monitoring | Azure Monitor + one alert on `/ready` |
+| Q16 | Payment | A written non-goal |
+| Q17 | HSTS | Azure only, short time first |
+| Q18 | Page speed | Lazy routes; Lighthouse once in M5, LCP ≤ 2.5 s |
 
 **Doc updates these need (each shown to the owner before saving):** ADR-0005, ARCH 3.1 and DB_DESIGN engine line (PG 18); ARCH 12.2 (Kafka healthcheck); PRD 15.1 (M2 order F5a → F6 → F3 → F4 → F5b; CI grows from Stage 0; new bricks 1.2, 1.5, 2.7, 2.8, 4.1 and their hours); ARCH 12.5 + ADR-0010 (Azure shape, registry, OIDC deploy).
 
