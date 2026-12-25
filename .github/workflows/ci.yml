@@ -5,7 +5,7 @@ name: ci
 
 on:
   push:
-    branches: [main, dev]          # branch flow in CLAUDE.md: feature/* → dev → main
+    branches: [main, dev]          # branch flow (BUILD_PLAN Q10): feature/* → dev → main
   pull_request:                    # every PR into dev or main must pass before merging
 
 permissions:
