@@ -1,15 +1,16 @@
-import { Outlet } from 'react-router'
+import { type NavItem, Shell } from './Shell'
 
-// Signed-in shell. The navigation (left rail on desktop, bottom bar on phones) arrives with the first screens.
+const NAV: readonly NavItem[] = [
+  { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { to: '/transactions', label: 'Transactions', icon: 'receipt_long' },
+  { to: '/import', label: 'Import', icon: 'upload_file' },
+  { to: '/budgets', label: 'Budgets', icon: 'pie_chart' },
+  { to: '/coach', label: 'Coach', icon: 'psychology' },
+  { to: '/template', label: 'Template', icon: 'description' },
+  { to: '/exports', label: 'Exports', icon: 'download' },
+  { to: '/settings', label: 'Settings', icon: 'settings' },
+]
+
 export function AppLayout() {
-  return (
-    <div className="min-h-screen bg-cool-white">
-      <header className="border-b border-tint-5 bg-white px-6 py-4">
-        <span className="font-semibold text-navy">Money Coach</span>
-      </header>
-      <main className="p-6">
-        <Outlet />
-      </main>
-    </div>
-  )
+  return <Shell nav={NAV} accountLabel="Account" />
 }

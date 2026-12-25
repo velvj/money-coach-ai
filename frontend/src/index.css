@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Self-hosted fonts (OFL): no request to Google, and nothing to allow in the CSP */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
 
 /* Design system "Money Coach Web - Navy & Coral" (owner's choice, 2026-12-16): three colours only. */
 @theme {
@@ -14,17 +17,64 @@
   --color-tint-3: #6c86cc;
   --color-tint-4: #eef1f9;
   --color-tint-5: #d6dbea;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif;
+
+  --radius-control: 12px; /* buttons, inputs, banners */
+  --radius-card: 16px;
+
+  /* The approved pages have exactly one breakpoint: phone and tablet up to 768 px, desktop from 769 px */
+  --breakpoint-*: initial;
+  --breakpoint-desktop: 769px;
+
+  --animate-shimmer: shimmer 1.8s infinite ease-in-out;
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
 }
 
-html,
-body {
-  background-color: var(--color-cool-white);
-  color: var(--color-navy-dark);
-  font-size: 16px;
+@layer base {
+  html,
+  body {
+    background-color: var(--color-cool-white);
+    color: var(--color-navy-dark);
+    font-size: 16px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* WCAG 2.2: visible 3px focus ring with 2px offset */
+  :focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
 }
 
-/* WCAG 2.2: visible 3px navy focus ring with 2px offset */
-:focus-visible {
-  outline: 3px solid var(--color-navy);
-  outline-offset: 2px;
+/* The 3D pictures have a navy background; this fades their edge into the navy tile behind them */
+@utility picture-fade {
+  mask-image: radial-gradient(circle, #000 60%, transparent 96%);
+}
+
+/* On navy surfaces a navy focus ring would be invisible */
+@utility focus-on-navy {
+  &:focus-visible {
+    outline-color: #fff;
+  }
 }

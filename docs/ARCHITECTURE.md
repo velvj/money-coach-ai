@@ -1,11 +1,11 @@
 # Money Coach: Architecture Design
 
-**Phase 1 · v1.13 · 2026-12-23** · Built from [`PRD.md`](PRD.md) v1.13 using the `money-coach-architecture` skill. v1.1 applies a full PRD traceability audit; v1.2 applies the confirmed items of the pre-build gap review in `GAPS.md`; v1.3 adds reranking, self-correcting search and long-chat handling; v1.4 adds model routing, semantic caching and memory across chats; v1.5 applies the final pre-build review (section 17); v1.6 adds the Phase 2 scaling plan (section 12.5), with no change to Phase 1; v1.7 adds a circuit breaker with jitter (section 10.1), user feedback (section 10.5), Phase 2 backups (section 12.5) and patterns by name (section 12.6); v1.8 fixes the 5 medium gaps from the review of v1.7 (section 17); v1.9 adds paging and sort order to every growing list (PRD LR1–LR4, sections 5 and 8, section 17); v1.10 adds the endpoint changes from the independent UX review of 2026-12-21 (PRD section 7.5 and BR-T10, BR-L2, BR-G4, BR-V2, F16; sections 4, 5, 8 and 17). v1.11 adds two auth rules decided by the owner on 2026-12-23 (PRD BR-A7 disabled account, BR-A10 admins; sections 4, 8, 9, 11, 13 and 17). v1.12 adds the API side of the nine doc decisions settled the same day (PRD v1.13; sections 8, 10, 11, 13 and 17). v1.12 also applies a security re-check of every pinned version, done the same day (Node.js 26.15.1, safe minimum versions for indirect dependencies, section 3.4 and section 17). v1.13 moves PostgreSQL from 19.0 to 18.7 for Azure parity (ADR-0005 amendment) and matches the Kafka healthcheck to the code (section 17).
+**Phase 1 · v1.14 · 2026-12-24** · Built from [`PRD.md`](PRD.md) v1.14 using the `money-coach-architecture` skill. v1.1 applies a full PRD traceability audit; v1.2 applies the confirmed items of the pre-build gap review in `GAPS.md`; v1.3 adds reranking, self-correcting search and long-chat handling; v1.4 adds model routing, semantic caching and memory across chats; v1.5 applies the final pre-build review (section 17); v1.6 adds the Phase 2 scaling plan (section 12.5), with no change to Phase 1; v1.7 adds a circuit breaker with jitter (section 10.1), user feedback (section 10.5), Phase 2 backups (section 12.5) and patterns by name (section 12.6); v1.8 fixes the 5 medium gaps from the review of v1.7 (section 17); v1.9 adds paging and sort order to every growing list (PRD LR1–LR4, sections 5 and 8, section 17); v1.10 adds the endpoint changes from the independent UX review of 2026-12-21 (PRD section 7.5 and BR-T10, BR-L2, BR-G4, BR-V2, F16; sections 4, 5, 8 and 17). v1.11 adds two auth rules decided by the owner on 2026-12-23 (PRD BR-A7 disabled account, BR-A10 admins; sections 4, 8, 9, 11, 13 and 17). v1.12 adds the API side of the nine doc decisions settled the same day (PRD v1.13; sections 8, 10, 11, 13 and 17). v1.12 also applies a security re-check of every pinned version, done the same day (Node.js 26.15.1, safe minimum versions for indirect dependencies, section 3.4 and section 17). v1.13 moves PostgreSQL from 19.0 to 18.7 for Azure parity (ADR-0005 amendment) and matches the Kafka healthcheck to the code (section 17). v1.14 adds the eight decisions from the coverage check of 2026-12-24 (PRD v1.14; sections 1.2, 7, 9, 12, 12.3, 12.5, 13 and 17).
 
 | | |
 |---|---|
 | Status | **FINAL: finalised by the owner, 2026-12-15. Verdict: GO.** All ADRs 0001–0012 accepted; the industry-standard gap review is closed (section 16); five audits applied (section 17). No open questions. Build (F1) not started. Later changes are recorded in the section they affect and in section 17; a new ADR file is written only if the owner asks for one (owner's rule, 2026-12-17) |
-| Source of truth | `docs/PRD.md` v1.13 (2026-12-23). Where it differs from `D:\money-coach\docs\PLAN.md` v2 (2026-12-14), the PRD wins (section 15) |
+| Source of truth | `docs/PRD.md` v1.14 (2026-12-24). Where it differs from `D:\money-coach\docs\PLAN.md` v2 (2026-12-14), the PRD wins (section 15) |
 | Evidence rule | Every version was read from its official registry on 2026-12-15 and re-checked the same day (section 3). Facts from docs carry a link. Anything not verified is marked **Unverified** with a check to run |
 | Decisions | ADRs in [`docs/decisions/`](decisions/) |
 
@@ -26,6 +26,7 @@ F1–F20, in brief:
 |---|---|
 | Latency (local, seeded) | CRUD/list p95 < 300 ms; cached dashboard p95 < 150 ms; coach first token < 3 s |
 | Import throughput | 1,000 rows < 30 s in fake-LLM mode |
+| Page load | Main content (LCP) ≤ 2.5 s on the built app, measured once in M5 (section 9) |
 | Reliability | No lost events (outbox); idempotent consumers; 3 retries with jitter then DLQ; circuit breaker on Gemini and Frankfurter; LLM failure never blocks non-AI features |
 | Scalability readiness | Stateless API (JWT + Redis) so copies can be added in Phase 2 |
 | Security | OWASP LLM Top 10 2025 items in PRD section 11; zero cross-user leaks |
@@ -335,7 +336,7 @@ Bumping the version last keeps the version-row lock as short as possible: a 5,00
 | Budget confirmation | `confirm:{sha256(token)}` → {user, thread, payload_hash}; written by `api`, read and deleted in one step (`GETDEL`) by `set_budget` | 10 min, deleted on use | BR-M3 |
 | Password reset (P1) | `reset:{sha256(token)}` → user | 15 min, deleted on use | F20 |
 | Idempotency keys | `idem:{user}:{key}` → stored response | 24 h | API conventions |
-| Rate limits | `rl:{scope}:{id}:{window}` (login, signup, api) | window length | BR-A5, section 11 |
+| Rate limits | `rl:{scope}:{id}:{window}`; scopes: `login` (email + IP), `login_ip`, `signup`, `forgot_email`, `forgot_ip`, `api` | window length | BR-A5, F20, section 11 |
 | Per-user daily quotas | `quota:{kind}:{user}:{yyyymmdd}` (coach, explain, imports, exports, llm_rows), in the user's time zone | until the user's midnight | MM7 |
 | Global LLM cap | `llm:global:{mode}:{model}:{yyyymmdd}` (one counter each for the cheap chat, strong chat and embedding model, BR-G10; a separate counter per mode, so `fake` and `recorded` calls never use up the real quota), requests per day **in Pacific time**: Gemini limits are per model and per project, and daily quotas "reset at midnight Pacific time" ([rate limits](https://aistudio.google.com/docs/rate-limits)). Each model uses the same 70/80/90/100% tiers | 2 days | MM7 |
 | Semantic cache (guide questions only) | vector set `semcache:{mode}:{version}` (a separate one per LLM mode, so `fake` answers never mix with real ones), where `version` is a hash of every guide's ID, version and status + the prompt version + the two model names. Each element is a question's vector, with the answer and sources as its attributes; at most 500 elements | 24 h from the set's creation | BR-R9 |
@@ -418,6 +419,7 @@ frontend/src/
 - **Fresh screens:** tag invalidation after writes (`Transactions`, `Dashboard`, `Budgets`, `Quotas`) refreshes the screens; server-side caches are versioned separately.
 - **One origin in development:** the Vite dev proxy makes the API same-origin; the CORS allow-list stays configured for Phase 2.
 - **Headers:** CSP, `X-Content-Type-Options` and `frame-ancestors 'none'` are set by the API and by the Vite dev-server headers.
+- **Page speed** (PRD section 12): each page is a separate file, loaded when its route is opened (React Router lazy routes). Lighthouse runs once on the production build (`vite build` + `vite preview`), never on the dev server, whose numbers don't match what users get.
 - **Accessibility and devices** (PRD section 12): labels on every input, keyboard navigation with visible focus, colour never the only signal, usable at 375 px, tested on the latest Chrome and Edge.
 
 ---
@@ -671,7 +673,7 @@ The `seed` CLI builds users (M1), templates and personas (M2), and knowledge doc
 | LLM outage / quota | Gateway fallbacks: import completes with Uncategorised; coach says "busy"; dashboard unaffected |
 | FX outage | `rate_pending` + 15-min retry (BR-C4) |
 | Redis loss | Caches rebuild; limits reset (acceptable locally) |
-| Redis down | Caches are skipped. The active-user check, the deleted-users check and the logout check use Postgres (`is_active`, `deleted_users`, `revoked_at`). Anything that needs a limit to be safe is refused with 503: login, sign-up, AI calls, new imports and exports. The general API limit is skipped |
+| Redis down | Caches are skipped. The active-user check, the deleted-users check and the logout check use Postgres (`is_active`, `deleted_users`, `revoked_at`). Anything that needs a limit to be safe is refused with 503: login, sign-up, forgot password, AI calls, new imports and exports. The general API limit is skipped |
 | A dependency keeps failing | Circuit breaker on Gemini and Frankfurter: after 5 failures in 60 s, calls fail at once for 30 s, then one test call (section 10.1) |
 | Observability | OpenTelemetry traces across api → outbox → relay → Kafka → worker and api → MCP, viewed in Jaeger; structlog JSON with `trace_id`; `/health`, `/ready` with outbox backlog; `llm_usage`; LangSmith for LLM traces (ADR-0006) |
 | Phase 2 scale path | Stateless api copies behind a load balancer; more import consumers, up to one per partition (3), then more partitions; PgBouncer for the pooled app connections only (the relay and scheduler connections, which hold advisory locks, go straight to PostgreSQL; DB_DESIGN §6.3); a read replica for base-currency dashboards, with a version check; transactions partitioned by month. Details in section 12.5 |
@@ -711,13 +713,14 @@ These limits are **estimates, not measurements**. Run `docker stats` after F1 an
 | Control | Implemented in |
 |---|---|
 | Argon2 hashing; passwords never logged (structlog redaction processor) | `core/security.py`, `core/logging.py` |
+| Common-password check on sign-up, change and reset (PRD BR-A1): one function and one list file in the repo, compared without case; a match answers 422. No outside service is called | `core/security.py` |
 | Access JWT + rotating opaque refresh token with reuse detection; logout blacklist | `modules/auth`, Redis `bl:refresh:*` |
 | A key per token type: Ed25519 for access and MCP-context JWTs; opaque hashed refresh, confirmation and reset tokens; algorithm fixed in code; `aud`/`typ` checked | `core/security.py`, `uv run task keys` (ADR-0008) |
 | CSRF on refresh (same-site cookie + custom header) | `modules/auth/router.py` |
 | Roles: `require_user` / `require_admin` dependencies; admin has no money endpoints | `core/deps.py` |
 | Ownership filter on every query and tool; 404 for others' IDs | repositories; API tests; MCP context |
 | **Admin responses never include descriptions, amounts or chat text** (BR-AD1) | admin response schemas + a test |
-| Rate limits and daily quotas | `core/ratelimit.py`, LLM gateway (MM7) |
+| Rate limits and daily quotas, including failed logins per IP and forgot-password limits (PRD BR-A5, F20) | `core/ratelimit.py`, LLM gateway (MM7) |
 | Upload checks; CSV formula-injection escaping | `modules/imports`, `modules/exports` |
 | CORS allow-list, CSP, nosniff, frame-ancestors | `main.py` middleware; Vite dev-server headers |
 | Safe Markdown rendering | `components/Markdown.tsx` |
@@ -784,6 +787,33 @@ These limits are **estimates, not measurements**. Run `docker stats` after F1 an
 - **Not a backup plan:** the replica only takes over reads. Automatic failover isn't part of this plan.
 - **Azure:** replicas need the General Purpose or Memory Optimized tier; Burstable isn't supported ([docs](https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas)). That is why this is tested on the laptop.
 
+**Safety and operations on Azure (owner's choices, 2026-12-24).** Built with the Azure deploy, `BUILD_PLAN.md` section 9.
+
+**CAPTCHA: Cloudflare Turnstile** on sign-up, and on login after several wrong tries (the number is set in Phase 2).
+- **The API must check the token:** "The client-side widget alone does not protect your forms" ([docs](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)). A token is valid for five minutes and meant for one use.
+- **No Cloudflare proxy needed** ([docs](https://developers.cloudflare.com/turnstile/)). The free plan allows 20 widgets ([plans](https://developers.cloudflare.com/turnstile/plans/)).
+- **CSP:** add `https://challenges.cloudflare.com` to `script-src` and `frame-src` ([docs](https://developers.cloudflare.com/turnstile/reference/content-security-policy/)).
+- **Tests and CI** use Cloudflare's published test keys ([docs](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)). It is off on the laptop.
+- It is an extra layer. The Redis limits stay.
+
+**Rollback: deploy the last good version again.**
+- **How:** the deploy workflow takes a version (a git tag). Rolling back means running it with the last good tag: `api`, `worker` and `mcp` get that tag's recorded image digest, and the website is built from the same tag.
+- **Why not only switch traffic:** Container Apps can send traffic back to an older revision in multiple-revision mode ([docs](https://learn.microsoft.com/en-us/azure/container-apps/blue-green-deployment)), but the worker receives no web traffic, so that would cover only the API.
+- **Database:** never run `alembic downgrade` on the live database, because it can delete data. Expand → migrate → contract (DB_DESIGN §11) keeps the previous version working with the new tables, so only the code goes back. A bad migration is fixed with a new migration; damaged data is restored from the automatic backup ("Backups" below).
+- **After it:** check `/ready`, log in and open the dashboard. Then fix the fault on a branch as usual.
+- **Practise it once** in Phase 2 and write down how long it took.
+
+**Monitoring: Azure Monitor and one alert.** Jaeger stays the laptop tool.
+- **Logs:** the containers' JSON logs go to a Log Analytics workspace ([docs](https://learn.microsoft.com/en-us/azure/container-apps/log-monitoring)). The first 5 GB a month are free per billing account ([prices](https://azure.microsoft.com/en-us/pricing/details/monitor/)).
+- **Traces:** the Container Apps managed OpenTelemetry agent sends them to Application Insights. The agent accepts **only gRPC** ([docs](https://learn.microsoft.com/en-us/azure/container-apps/opentelemetry-agents)) and the app exports over HTTP, so Phase 2 adds the gRPC exporter, chosen by a setting (ADR-0006 amendment). Application Insights takes no metrics from the agent; the Prometheus item in PRD section 13 is unchanged.
+- **Alert:** one standard availability test calls `/ready` from outside and emails the owner when it fails and again when it recovers ([docs](https://learn.microsoft.com/en-us/azure/azure-monitor/app/availability)). Terraform creates and destroys it with the demo, so a destroyed demo sends no false alarm.
+- **Privacy:** the rules for logs and spans don't change (BR-SG2, ADR-0006): no amounts, descriptions, chat text or tokens.
+- **Unverified, to check in P2.0:** the price per availability test run, and whether the managed agent is still in preview.
+
+**HSTS** tells browsers to use HTTPS only. The API and the website send it on Azure, never on the laptop, which uses plain HTTP.
+- **Start short:** one day (`max-age=86400`), then longer once HTTPS works on both addresses. No `preload`, which "can have PERMANENT CONSEQUENCES" ([OWASP](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html)).
+- **Where:** the API middleware, and `globalHeaders` in `staticwebapp.config.json` for the website ([docs](https://learn.microsoft.com/en-us/azure/static-web-apps/configuration)). That page doesn't name HSTS, so check the header in the browser after the first deploy.
+
 **CAP theorem: what the app chooses.** When parts of a system can't reach each other, it can stay fully correct or stay available, not both.
 
 | Data | Choice | What happens |
@@ -818,7 +848,7 @@ In the strict sense CAP is about copies of the same data on several machines. Ph
 
 Each extra `api` copy also opens 7 more database connections and each worker up to 2 (DB_DESIGN §6.3), still far below PostgreSQL's limit of 100.
 
-**Phase 2 acceptance:** a 5 MB import passes through nginx; a coach reply arrives sentence by sentence; two clients with different addresses have separate sign-up limits, on the laptop and on Azure; stopping one api copy doesn't stop the app; with the replica paused, a new entry shows in the dashboard at once; three import workers never process the same job twice.
+**Phase 2 acceptance:** a 5 MB import passes through nginx; a coach reply arrives sentence by sentence; two clients with different addresses have separate sign-up and login limits, on the laptop and on Azure; stopping one api copy doesn't stop the app; with the replica paused, a new entry shows in the dashboard at once; three import workers never process the same job twice; one rollback has been practised and timed; stopping the API on Azure sends the "app is down" email; sign-up without a valid Turnstile token is refused by the API.
 
 **Unverified, to check when Phase 2 starts:** the nginx version to pin, how Container Apps spreads requests between copies, and the extra hours for this plan.
 
@@ -850,6 +880,8 @@ These already exist in the design; this table only names them.
   - DLQ + `dead_letters` row
   - consumer idempotency (same message twice)
   - refresh-token reuse
+  - sign-in limits: 20 failed logins from one IP on different emails → the 21st gets 429, also after a successful login in between; forgot password: the 4th request for one email in an hour → 429, the same for a known and an unknown email (PRD BR-A5, F20)
+  - common password → 422 on sign-up, change and reset, in any letter case (PRD BR-A1)
   - sample data: persona by template kind, 422 for kind `custom`; `GET /me` `has_transactions` flips after the first row (PRD BR-D5, F17)
   - disabled account: wrong password → generic answer, right password → 403 `account-disabled`, refresh → 403 `account-disabled`; admin login → no onboarding (PRD BR-A7, BR-A10)
   - an output-guard hit in a later sentence: the blocked sentence never appears in the stream, and `replace` is sent
@@ -1106,6 +1138,12 @@ No existing table, column, endpoint or flow was removed or changed in behaviour.
 - PostgreSQL 19.0 → **18.7** everywhere (laptop, CI, Phase 2 Azure), because Azure Flexible Server documents 18 and not 19 ([supported versions](https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-supported-versions)). Verified on 18.7: bootstrap, pgvector 1.0.0, `uuidv7()`, migration round-trip. ADR-0005 amended.
 - The Kafka healthcheck in section 12.2 now says what the code does: `nc -z` on the listener, because `apache/kafka-native` has no Kafka CLI.
 - The MCP container now listens on 8100 in Compose, as sections 2.2 and 10.3 already said (the F1 code used 8001).
+
+**Coverage check (2026-12-24, v1.14, each decided by the owner, asked one at a time):** the owner asked whether authentication, authorization, security, bot protection, edge cases, payment, performance, testing, CI/CD, monitoring and rollback are all covered. Eight gaps were found and decided:
+- **Phase 1:** a failed-login limit per IP and forgot-password limits (PRD BR-A5, F20; section 7); a common-password check, with the 10-character minimum kept as a known limit against NIST's 15 (PRD BR-A1; section 12.3); a page-load target measured once in M5 (section 9).
+- **Phase 2:** Turnstile, rollback, Azure Monitor with one alert, and HSTS (section 12.5).
+- **Docs only:** payments are a non-goal (PRD 3.2).
+- **Effects:** no new table, index or endpoint; DB_DESIGN is unchanged. ADR-0006 is amended, because Azure's managed OpenTelemetry agent accepts only gRPC. The extra hours are not estimated yet.
 
 ## 18. Sources (read 2026-12-15)
 - **Registries:**

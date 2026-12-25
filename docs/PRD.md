@@ -1,13 +1,13 @@
 # Money Coach: Product Requirements Document (PRD)
 
-**Phase 1 MVP · v1.13 · 2026-12-23** (v1.1 adds fixes from an independent gap review, see section 16.3; v1.2 adds the transactional outbox, see section 16.4; v1.3 aligns the PRD with the accepted architecture after two traceability audits: ≈ 83 h, OpenTelemetry trace IDs, one writer for LLM usage, LangSmith experiments, confirm-only `set_budget`, Phase 2 tool list; the database design then moved RLS into Phase 1 and the total to ≈ 88.5 h, see ADR-0011, ADR-0012 and DB_DESIGN.md; v1.4 clarifies rules after the pre-build gap review in GAPS.md: BR-T4, BR-T8, BR-C2, BR-C8, BR-I4, BR-I6, BR-G3, BR-SG4, BR-R6, MM4, MM7; v1.5 adds three AI techniques at the owner's request: reranking BR-R7, self-correcting search BR-R8, long chats BR-G8; v1.6 adds model routing BR-G10, semantic caching BR-R9 and memory across chats BR-G11; v1.7 applies the final pre-build review: BR-C8, BR-D3, BR-I4, BR-I5, BR-I7, BR-I10, BR-L3, BR-SG4, BR-T8, BR-G3, F17; v1.8 adds the Phase 2 scaling plan to section 13, with no change to Phase 1; v1.9 adds a circuit breaker with jitter, user feedback BR-G12, Phase 2 backups and a migration rule; v1.10 adds list rules LR1–LR4 in section 7.4 (paging, page size, sort order, category order), each decided by the owner after the screen audit of 2026-12-21; the same day it also settles the usage day (UTC, LR2a), 20 chat messages per load and the S16/S17 order; v1.11 adds the screen rules in section 7.5 and the fixes from the independent UX review of the same day: BR-T3, BR-T10, BR-T11, BR-C10, BR-L2, BR-L5, BR-B6, BR-G4, BR-M3, BR-V2, F16 and the screen table, each decided by the owner; v1.12 adds two owner decisions from the build-readiness check of 2026-12-23: how the app learns that an account is disabled (BR-A7) and where an admin lands and changes their password (BR-A10, J9); v1.13 settles the nine remaining doc decisions from the same check, each decided by the owner: BR-T12 (was a second BR-T10), BR-T13, F3 step 2, BR-T1, BR-L2, BR-D5, BR-G4, BR-V2, F17, MM6, section 4.2 and the S4, S5, S6 and S8 rows)
+**Phase 1 MVP · v1.14 · 2026-12-24** (v1.1 adds fixes from an independent gap review, see section 16.3; v1.2 adds the transactional outbox, see section 16.4; v1.3 aligns the PRD with the accepted architecture after two traceability audits: ≈ 83 h, OpenTelemetry trace IDs, one writer for LLM usage, LangSmith experiments, confirm-only `set_budget`, Phase 2 tool list; the database design then moved RLS into Phase 1 and the total to ≈ 88.5 h, see ADR-0011, ADR-0012 and DB_DESIGN.md; v1.4 clarifies rules after the pre-build gap review in GAPS.md: BR-T4, BR-T8, BR-C2, BR-C8, BR-I4, BR-I6, BR-G3, BR-SG4, BR-R6, MM4, MM7; v1.5 adds three AI techniques at the owner's request: reranking BR-R7, self-correcting search BR-R8, long chats BR-G8; v1.6 adds model routing BR-G10, semantic caching BR-R9 and memory across chats BR-G11; v1.7 applies the final pre-build review: BR-C8, BR-D3, BR-I4, BR-I5, BR-I7, BR-I10, BR-L3, BR-SG4, BR-T8, BR-G3, F17; v1.8 adds the Phase 2 scaling plan to section 13, with no change to Phase 1; v1.9 adds a circuit breaker with jitter, user feedback BR-G12, Phase 2 backups and a migration rule; v1.10 adds list rules LR1–LR4 in section 7.4 (paging, page size, sort order, category order), each decided by the owner after the screen audit of 2026-12-21; the same day it also settles the usage day (UTC, LR2a), 20 chat messages per load and the S16/S17 order; v1.11 adds the screen rules in section 7.5 and the fixes from the independent UX review of the same day: BR-T3, BR-T10, BR-T11, BR-C10, BR-L2, BR-L5, BR-B6, BR-G4, BR-M3, BR-V2, F16 and the screen table, each decided by the owner; v1.12 adds two owner decisions from the build-readiness check of 2026-12-23: how the app learns that an account is disabled (BR-A7) and where an admin lands and changes their password (BR-A10, J9); v1.13 settles the nine remaining doc decisions from the same check, each decided by the owner: BR-T12 (was a second BR-T10), BR-T13, F3 step 2, BR-T1, BR-L2, BR-D5, BR-G4, BR-V2, F17, MM6, section 4.2 and the S4, S5, S6 and S8 rows; v1.14 adds eight owner decisions from the coverage check of 2026-12-24: more sign-in limits (BR-A5, F20), a common-password check (BR-A1), payments as a non-goal (3.2), a page-load target (section 12), and CAPTCHA, rollback, cloud monitoring and HSTS in Phase 2 (section 13))
 
 | | |
 |---|---|
-| Status | **FINAL: finalised by the owner, 2026-12-15.** Architecture: `docs/ARCHITECTURE.md` v1.12, `docs/DB_DESIGN.md` v1.12 and ADRs 0001–0012 (all accepted). Build (F1) not started |
+| Status | **FINAL: finalised by the owner, 2026-12-15.** Architecture: `docs/ARCHITECTURE.md` v1.14, `docs/DB_DESIGN.md` v1.12 and ADRs 0001–0012 (all accepted). Build (F1) not started |
 | Folder | `D:\Info_Mind_AI` |
 | Decided in | Planning call and chat on 2026-12-15 (feature list, hours, hybrid build). Some items carried over from `D:\money-coach\docs\PLAN.md` v2 (2026-12-14) are marked *(from v2)* |
-| Structure | Anthropic `write-spec` layout (problem, goals, P0/P1/P2 requirements, metrics), plus screen-by-screen specs, roles, a missing-screens check, security, AI, system design and learning notes |
+| Structure | Problem, goals, P0/P1/P2 requirements and metrics, plus screen-by-screen specs, roles, a missing-screens check, security, AI, system design and learning notes |
 
 ---
 
@@ -36,6 +36,7 @@ Money Coach is a personal-finance web app. You track money with a template that 
 | Real users or real bank data | Data-protection law (DPDP), SEBI rules, and the Gemini free tier may use prompts. **Synthetic data only** |
 | Investment, fund or stock recommendations | SEBI investment-adviser rules. The app is a "money coach", never an "adviser" |
 | Live bank connections (Account Aggregator) | Requires a regulated FIU licence |
+| Payments, paid plans or money transfers | The app records spending; it never charges anyone or moves money, and it has nothing to sell (owner's choice, 2026-12-24) |
 | Load balancing, load tests, cloud deploy | Moved to Phase 2 (decided 2026-12-15) |
 | Drag-and-drop template builder, PDF/receipt parsing, email sending | Too big for Phase 1; listed in Phase 2 |
 | Mobile app | Web only. The UI must still work on a phone-width screen |
@@ -97,32 +98,32 @@ There are two roles. Every user signs up as **User**. **Admin** is created only 
 
 **Priority key:** **P0** = must ship in Phase 1. **P1** = ship if on time; first to cut. **P2** = Phase 2 (section 13).
 **Hours** include the feature's API, React screens, tests and its 15–20 minute explanation.
-**Writer:** **You** = owner writes the core logic, with Claude guiding (hints, not answers). **Claude** = Claude writes following your pattern, and you review.
+**Hand-written core:** the part of the feature that the owner writes line by line.
 
 ### 7.1 Feature list
-| # | Feature | Pri | Hours | Writer |
+| # | Feature | Pri | Hours | Hand-written core |
 |---|---|---|---|---|
-| F1 | Project setup and skeleton | P0 | 3 | Claude |
-| F2 | Sign up, login, roles and account security | P0 | 4 | **You** (JWT + refresh core) |
-| F3 | Onboarding and settings (currencies, delete account) | P0 | 2 | Claude |
-| F4 | Personal-finance templates | P0 | 4 | Claude |
-| F5 | Manual entry with currency conversion | P0 | 3 | **You** (the hand-written CRUD) |
-| F6 | Transactions list: cursor pagination, filters, re-categorise | P0 | 1.5 | **You** (the hand-written React screen) |
-| F7 | CSV import pipeline (R2 → outbox → Kafka → worker), transactional outbox, duplicates, dead-letter queue | P0 | 11 | **You** (outbox relay, Kafka consumer, DLQ) |
-| F8 | Bulk export (background, expiring link) | P0 | 2 | Claude |
-| F9 | Dashboard (cached) + AI "Explain my month" | P0 | 3 | **You** (Redis cache + invalidation) |
-| F10 | Budgets + budget alerts (second Kafka consumer) + notifications | P0 | 4 | Claude |
-| F11 | RAG with hybrid search | P0 | 6 | **You** (hybrid search SQL) |
-| F12 | Multi-agent coach chat with streaming | P0 | 5 | **You** (agent router) |
-| F13 | MCP server for the coach's tools | P0 | 3.5 | Claude |
-| F14 | AI guardrails | P0 | 3 | **You** (one guardrail) |
-| F15 | Evals | P0 | 3 | Claude (you design 5 of the 20 questions) |
-| F16 | Admin console | P0 | 2 | Claude |
-| F17 | Synthetic data seeder + "Load sample data" button | P0 | 1.5 | Claude |
-| F18 | Structured logging, health checks, LLM usage tracking | P0 | 2 | Claude |
-| F19 | Tests + CI (GitHub Actions) | P0 | 2 | Claude |
-| F20 | Forgot / reset password (dev mode: link printed to server log) | P1 | 0.5 | Claude |
-| — | Hand-writing time: one full CRUD endpoint + one full React screen typed by you, line by line | — | 6 | **You** |
+| F1 | Project setup and skeleton | P0 | 3 | — |
+| F2 | Sign up, login, roles and account security | P0 | 4 | JWT + refresh core |
+| F3 | Onboarding and settings (currencies, delete account) | P0 | 2 | — |
+| F4 | Personal-finance templates | P0 | 4 | — |
+| F5 | Manual entry with currency conversion | P0 | 3 | The whole CRUD |
+| F6 | Transactions list: cursor pagination, filters, re-categorise | P0 | 1.5 | The whole React screen |
+| F7 | CSV import pipeline (R2 → outbox → Kafka → worker), transactional outbox, duplicates, dead-letter queue | P0 | 11 | Outbox relay, Kafka consumer, DLQ |
+| F8 | Bulk export (background, expiring link) | P0 | 2 | — |
+| F9 | Dashboard (cached) + AI "Explain my month" | P0 | 3 | Redis cache + invalidation |
+| F10 | Budgets + budget alerts (second Kafka consumer) + notifications | P0 | 4 | — |
+| F11 | RAG with hybrid search | P0 | 6 | Hybrid search SQL |
+| F12 | Multi-agent coach chat with streaming | P0 | 5 | Agent router |
+| F13 | MCP server for the coach's tools | P0 | 3.5 | — |
+| F14 | AI guardrails | P0 | 3 | One guardrail |
+| F15 | Evals | P0 | 3 | 5 of the 20 questions |
+| F16 | Admin console | P0 | 2 | — |
+| F17 | Synthetic data seeder + "Load sample data" button | P0 | 1.5 | — |
+| F18 | Structured logging, health checks, LLM usage tracking | P0 | 2 | — |
+| F19 | Tests + CI (GitHub Actions) | P0 | 2 | — |
+| F20 | Forgot / reset password (dev mode: link printed to server log) | P1 | 0.5 | — |
+| — | Hand-writing time: one full CRUD endpoint + one full React screen typed by you, line by line | — | 6 | — |
 | — | Buffer | — | 1.5 | — |
 | | **Total** | | **≈ 73.5 h** (an estimate, not a locked budget: owner's choice, 2026-12-15). **Plus ≈ 9.5 h** from the accepted architecture gap-review items (tracing, event contracts, JWT keys, CI security, retrieval evals, Docker hardening), so ≈ 83 h. **Plus ≈ 5.5 h** from the database design (ADR-0011/0012), so **≈ 88.5 h** in all | |
 
@@ -263,17 +264,17 @@ S9 does not re-sort by how much of the budget is used; its "Over budget" and "Ne
   - As a user, I want to stay logged in across page reloads, but be safe if my token is stolen.
   - As an admin, I want admin-only pages that normal users cannot reach.
 - **Business rules:**
-  - BR-A1: Email is unique (case-insensitive). Password is at least 10 characters. Passwords are hashed with Argon2, never stored in plain text.
+  - BR-A1: Email is unique (case-insensitive). Password is at least 10 characters. Passwords are hashed with Argon2, never stored in plain text. **Common passwords are refused** (owner's choice, 2026-12-24): sign-up, change and reset compare the new password, ignoring case, with a list of common passwords kept in the project, and a match answers "This password is too common. Choose another one." **Known limit:** NIST asks for at least 15 characters when a password is the only login step ([SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), section 3.1.1.2). The app stays at 10 because it holds synthetic data only; revisit this before any real user.
   - BR-A2: Login returns a **15-minute access token** (kept in memory, not localStorage) and a **7-day refresh token** in an httpOnly, Secure, SameSite=Strict cookie.
   - BR-A3: Each refresh **rotates** the refresh token. If an already-used refresh token is presented again, the whole token family is revoked (theft detection).
   - BR-A4: Logout adds the refresh token to a **Redis blacklist** until it expires.
-  - BR-A5: Login is rate-limited to 5 failed attempts per 15 minutes per email + IP, then HTTP 429 with a retry time. The error message is the same for a wrong email and a wrong password. Sign-up is limited to 5 new accounts per IP per hour.
+  - BR-A5: Login is rate-limited to 5 failed attempts per 15 minutes per email + IP, then HTTP 429 with a retry time. The error message is the same for a wrong email and a wrong password. Sign-up is limited to 5 new accounts per IP per hour. **Per IP as well** (owner's choice, 2026-12-24): at most 20 failed logins per 15 minutes from one IP, across all emails, then the same 429. This stops a bot that tries one password on many emails, which the email + IP limit never sees. A successful login doesn't clear the per-IP count, so a bot can't reset it with its own account.
   - BR-A6: The access token carries the user ID and role. Every admin route checks `role == admin` through a FastAPI dependency. Every data query filters by the user ID from the token, never from the request body.
   - BR-A7: A disabled account cannot log in or refresh. Requests from a disabled user are blocked at their next request: the `is_active` flag is checked in `get_current_user`, cached in Redis for 60 s and cleared when an admin changes it. **How the app knows** (owner's choice, 2026-12-23): login checks the password first, so a wrong email or password always gets the one generic message (BR-A5). Only when the password is right and the account is disabled does login answer **403 `account-disabled`**, and S2 shows its disabled message. A disabled user's refresh or next request also answers 403 `account-disabled` instead of the plain 401, so the app shows the S20 disabled-account page, not the session-ended page.
   - BR-A8: Changing your password revokes all other sessions (refresh tokens).
   - BR-A9: The first admin is created by a CLI/seed command. There is no admin sign-up.
   - BR-A10: **Admins after login** (owner's choice, 2026-12-23). An admin goes straight to the Admin console (S15 Users) and never sees onboarding, because an admin has no money data. An admin changes their own password from **"Change password"** in the admin account menu: a small dialog (current password, new password of at least 10 characters) that calls the same `POST /auth/password` and, like BR-A8, logs out their other sessions.
-- **Acceptance:** tests pass for sign-up, duplicate email, login, wrong password, rate limit (6th try → 429), refresh rotation, refresh reuse → revoked, logout → refresh rejected, user → admin route → 403, user A cannot read user B's transaction by ID (404), disabled account: wrong password → the generic message, right password → 403 `account-disabled`, its refresh → 403 `account-disabled` (BR-A7), admin login → Admin console with no onboarding (BR-A10).
+- **Acceptance:** tests pass for sign-up, duplicate email, login, wrong password, rate limit (6th try → 429), 20 failed logins from one IP on different emails → the 21st gets 429, a common password → refused at sign-up and at password change, refresh rotation, refresh reuse → revoked, logout → refresh rejected, user → admin route → 403, user A cannot read user B's transaction by ID (404), disabled account: wrong password → the generic message, right password → 403 `account-disabled`, its refresh → 403 `account-disabled` (BR-A7), admin login → Admin console with no onboarding (BR-A10).
 
 ### F3. Onboarding and settings (P0, 2 h)
 - **Stories:**
@@ -478,7 +479,7 @@ A **template** is the shape of your money sheet: your **categories** (grouped as
 - **Acceptance:** in a 40-message chat the earlier history sent with every AI call stays under the limit, a follow-up about the first topic still works, and a question about an earlier amount calls the tool again; a goal saved in one chat is used in a new chat, and no longer after it is deleted; nothing is remembered without the click; an easy and a hard question use different models; the eval's agent questions pick the right agent and tool; `set_budget` never runs without the confirm click; the answer streams in chunks.
 
 ### F13. MCP server (P0, 3.5 h)
-- **Story:** As the developer, I want the coach's tools exposed through MCP, so that tools are separate from agents and use a standard protocol. In Phase 1 the MCP server is **internal only**. External MCP clients (for example Claude Desktop) need their own login, which is P2.
+- **Story:** As the developer, I want the coach's tools exposed through MCP, so that tools are separate from agents and use a standard protocol. In Phase 1 the MCP server is **internal only**. External MCP clients (for example, a desktop AI app) need their own login, which is P2.
 - **Business rules:**
   - BR-M1: Tools: `get_spending_summary`, `get_category_spend`, `search_transactions`, `get_budgets`, `propose_budget`, `propose_memory`, `set_budget`, `search_docs`. `propose_memory` only checks the note and returns it for the card; it saves nothing.
   - BR-M2: The MCP server has no published port (reachable only by other containers on the Compose network). For each agent run, the API creates a **short-lived signed user context**: a JWT with a 5-minute lifetime, audience `mcp`, user ID and thread ID. The MCP server verifies it and takes the user ID **only from it**, never from a tool argument the model chooses. A model cannot ask for another user's data, even if prompt-injected.
@@ -546,6 +547,7 @@ A **template** is the shape of your money sheet: your **categories** (grouped as
 
 ### F20. Forgot / reset password (P1, 0.5 h)
 - A reset link with a single-use token valid for 15 minutes. In Phase 1 the "email" is printed to the server log (no email service). The response is always "If that email exists, we've sent a link" (no account discovery). A reset revokes all sessions.
+- **Limits** (owner's choice, 2026-12-24): 3 requests per email and 10 per IP each hour, then 429 with a retry time. Requests for unknown emails count in the same way, so the limit doesn't show which emails exist. The new password must pass the common-password check (BR-A1).
 
 ---
 
@@ -568,9 +570,9 @@ A **template** is the shape of your money sheet: your **categories** (grouped as
 
 | # | Screen | Purpose | Main elements and actions | Empty / error states |
 |---|---|---|---|---|
-| S1 | Sign up | Create account | Email, password (strength hint), submit, link to login | Email taken; weak password |
+| S1 | Sign up | Create account | Email, password (strength hint), submit, link to login | Email taken; weak password; too common password (BR-A1) |
 | S2 | Log in | Enter the app | Email, password, "Forgot password" (P1), link to sign up | Wrong credentials (generic); rate-limited (retry time); account disabled (only after the right password, BR-A7) |
-| S3 | Forgot / Reset password (P1) | Recover access | Email form; new-password form | Expired / used link |
+| S3 | Forgot / Reset password (P1) | Recover access | Email form; new-password form | Expired / used link; too common password (BR-A1); too many requests (retry time) |
 | S4 | Onboarding (2 steps) | First-time setup | Currency pickers; template cards (every default not retired, A to Z, + Blank; F3 step 2) with preview | — |
 | S5 | Dashboard | Month at a glance | Month selector, 4 cards (Income, Spend, Saved, Savings rate), category chart, budget bars (from M3), top merchants, recent rows, "Explain my month", currency toggle | Empty month CTA (Add, Import; Sample data only for an account with no transactions, BR-D5); "N pending conversion"; LLM busy |
 | S6 | Transactions | Browse and edit | Filters (incl. source with Sample, import and archived categories, BR-L2), search, list with "Load more", add button, **Export** button, row edit, bulk actions, "always use" prompt, pending-conversion badge | No results; no transactions yet CTA |
@@ -581,7 +583,7 @@ A **template** is the shape of your money sheet: your **categories** (grouped as
 | S11 | Coach | Ask the AI | Thread list (latest activity first, "Load more", LR1; new / rename / delete), chat with streaming (20 newest messages, "Load earlier messages", LR2), sources, budget-confirm card, "Remember this?" card, daily-limit counter | Limit reached; coach busy; refusal message |
 | S12 | Template editor | Shape your sheet | Categories by group (add / rename / archive / merge / reorder; restore archived, BR-T10), custom fields (add / rename / hide / reorder), dropdown options | Can't delete used category (offer archive / merge) |
 | S13 | Exports | Get your data | Request export (all / range), history with status (newest first, "Load more", LR1), download / renew link | Daily limit reached; file expired |
-| S14 | Settings | Account | Change password, display currency, time zone (friendly names, e.g. "India (Asia/Kolkata)"), "What the coach remembers" (list, newest first, at most 20 so one page, LR1; delete), export my transactions, delete account | Wrong password; nothing remembered yet |
+| S14 | Settings | Account | Change password, display currency, time zone (friendly names, e.g. "India (Asia/Kolkata)"), "What the coach remembers" (list, newest first, at most 20 so one page, LR1; delete), export my transactions, delete account | Wrong password; too common new password (BR-A1); nothing remembered yet |
 | S15 | Admin: Users | Manage accounts | Table (newest sign-up first, "Load more", LR1), exact-email search, disable / enable; the admin account menu on every admin page has "Change password" (dialog, BR-A10) and Log out | — |
 | S16 | Admin: Default templates | Maintain defaults | List (all rows, A to Z by name, LR1), editor (as S12, but categories only add / rename / reorder / remove; F16), retire (permanent) | — |
 | S17 | Admin: Knowledge library (P1 UI) | Coach documents | List (all rows, A to Z by title, LR1), upload, replace, delete (each shows its limits, F16), index status | Index failed |
@@ -595,13 +597,13 @@ User · RefreshToken (family, rotated) · Template (JSONB fields) · Category (g
 ## 11. Security and privacy requirements
 | Area | Requirement |
 |---|---|
-| Passwords | Argon2; minimum 10 characters; never logged |
+| Passwords | Argon2; minimum 10 characters; common passwords refused (BR-A1); never logged |
 | Tokens | Access 15 min (memory); refresh 7 days (httpOnly, Secure, SameSite=Strict), rotation + reuse detection, Redis blacklist on logout |
 | CSRF | The refresh endpoint accepts only same-site cookie requests with a custom header; other endpoints use bearer tokens |
 | Authorisation | Role dependency on routes; ownership filter on every query and tool; 404 (not 403) for other users' resources so IDs can't be probed |
-| Rate limits (Redis) | Login 5 fails / 15 min; sign-up 5 / hour per IP; API 120 requests / min per user; coach 30 messages / day; Explain my month 10 / day; imports 10 / day; exports 5 / day; LLM-categorised rows 2,000 / day; plus the global daily LLM cap (MM7) |
+| Rate limits (Redis) | Login 5 fails / 15 min per email + IP, and 20 fails / 15 min per IP; sign-up 5 / hour per IP; forgot password 3 / hour per email and 10 / hour per IP (F20); API 120 requests / min per user; coach 30 messages / day; Explain my month 10 / day; imports 10 / day; exports 5 / day; LLM-categorised rows 2,000 / day; plus the global daily LLM cap (MM7) |
 | Uploads | Extension + content-type + size checks; parsed as data only; stored privately; pre-signed links only |
-| Web headers | CORS allow-list (the frontend's origin only), Content-Security-Policy, X-Content-Type-Options, frame-ancestors none |
+| Web headers | CORS allow-list (the frontend's origin only), Content-Security-Policy, X-Content-Type-Options, frame-ancestors none. HSTS on Azure only (Phase 2, section 13) |
 | LLM output | Rendered as safe Markdown (no raw HTML, no remote images) |
 | AI (OWASP LLM Top 10 2025) | LLM01 injection → BR-SG3; LLM02 sensitive data → BR-SG2; LLM05 output handling → safe rendering; LLM06 excessive agency → BR-M2, BR-G2; LLM08 vector weaknesses → BR-R4; LLM10 unbounded consumption → rate limits + daily coach limit |
 | Secrets | `.env` only; `.env.example` committed; never in the frontend |
@@ -617,6 +619,7 @@ User · RefreshToken (family, rotated) · Template (JSONB fields) · Category (g
 | Async | All I/O async; slow work (import, export, embedding, alerts) runs in workers through Kafka |
 | Latency | CRUD and list endpoints p95 < 300 ms; dashboard cached p95 < 150 ms; coach first token < 3 s, meaning the first checked sentence (depends on Gemini). Replies that need a question rewrite (BR-R8) or a new chat summary (BR-G8) may take longer |
 | Throughput (import) | 1,000 rows < 30 s in fake-LLM mode |
+| Page load | Main content visible (LCP) in **2.5 s or less**, the limit web.dev calls good ([LCP](https://web.dev/articles/lcp)). Each page's code loads only when the page is opened. Measured once with Lighthouse on the built app in the M5 review, not in CI (owner's choice, 2026-12-24) |
 | Reliability | Transactional outbox, so no event is lost (MM5a); idempotent consumers; 3 retries with jitter then DLQ; a circuit breaker stops calls to Gemini or Frankfurter while they keep failing; LLM failure never blocks non-AI features |
 | Scalability readiness | Stateless API (JWT + Redis), so more API copies can be added in Phase 2 behind a load balancer |
 | Observability | Trace-ID logs + OpenTelemetry traces (Jaeger), `/health` + `/ready`, LLM usage table |
@@ -643,6 +646,11 @@ User · RefreshToken (family, rotated) · Template (JSONB fields) · Category (g
   5. Azure's automatic database backups with point-in-time restore, plus one restore test (no backups in Phase 1: synthetic data, rebuilt by the seeder)
 
   **Written down but not built:** a sharding plan (`DB_DESIGN.md` section 12) and the CAP choices. **Not used:** microservices (ADR-0001). **Outside the app:** a small consistent-hashing exercise. The hours for this plan are not estimated yet.
+- **Phase 2 safety and operations (added 2026-12-24, each decided by the owner; details in `ARCHITECTURE.md` section 12.5).** Hours not estimated yet:
+  1. **CAPTCHA:** Cloudflare Turnstile (free plan) on sign-up, and on login after several wrong tries. The exact number is set in Phase 2
+  2. **Rollback:** deploy the last good version again (API, worker, MCP and website); the live database is never downgraded; practised once
+  3. **Monitoring:** logs and traces in Azure Monitor, plus an email when `/ready` fails
+  4. **HSTS** on the API and the website, starting with a short time
 - **Never (this project):** real bank connections, investment product suggestions, tax filing, real personal data.
 
 ## 14. Success metrics
@@ -676,12 +684,12 @@ User · RefreshToken (family, rotated) · Template (JSONB fields) · Category (g
 
 ### 15.2 How each feature is learned (no separate learning phase)
 1. **Before:** a 5-minute "why this feature, which concept" brief.
-2. **Build:** hybrid. Claude writes boilerplate following your pattern; you write the marked core logic with hints, not answers.
+2. **Build:** the marked core logic is written by hand; the rest follows the same pattern.
 3. **After:** a **15–20 minute explanation:** what it does, why this design, how the code flows, where each piece lives, the system-design idea behind it, and 3 likely interview questions.
 4. **You write** 3–5 lines in `docs/explain/F<n>.md` in your own words.
 5. **You make one small change by hand** (for example, change a limit or add a filter).
 
-**Hand-written by you:** one full CRUD endpoint (F5) and one full React screen (F6), typed line by line, which become the pattern Claude copies; plus the core logic of JWT + refresh (F2), the outbox relay + Kafka consumer + DLQ (F7), Redis cache + invalidation (F9), the hybrid search SQL (F11), the agent router (F12) and one guardrail (F14).
+**Hand-written by you:** one full CRUD endpoint (F5) and one full React screen (F6), typed line by line, which become the pattern for the rest; plus the core logic of JWT + refresh (F2), the outbox relay + Kafka consumer + DLQ (F7), Redis cache + invalidation (F9), the hybrid search SQL (F11), the agent router (F12) and one guardrail (F14).
 
 **After the ≈ 88.5 h:** 10 h full review. Then a README (architecture diagram, eval table, decisions) and a demo video.
 
@@ -783,7 +791,6 @@ A separate reviewer read v1 cold and found 3 critical, 15 important and 8 minor 
 3. ~~Hours~~ Decided 2026-12-15: about 73.5 h as an estimate, not locked; use the cut order if behind. The total is now ≈ 88.5 h (section 7.1); the v1.4 clarifications and the six additions in v1.5 and v1.6 (BR-R7, BR-R8, BR-R9, BR-G8, BR-G10, BR-G11) have not been estimated yet, nor have the circuit breaker (about 1.5 h) and BR-G12 (about 1 h) added in v1.9.
 
 ## 19. Sources
-- Anthropic `write-spec` skill (PRD structure): https://raw.githubusercontent.com/anthropics/knowledge-work-plugins/main/product-management/skills/write-spec/SKILL.md
 - Frankfurter exchange-rate API (free, no key, INR, historical): https://frankfurter.dev/currencies/inr/ and https://frankfurter.dev/llms.txt
 - Cloudflare R2 pricing (10 GB-month free, free egress): https://developers.cloudflare.com/r2/platform/pricing/ ; card question: https://www.cloudflare.com/r2/ and https://tech-insider.org/how-to-set-up-cloudflare-r2-2026/
 - OWASP Top 10 for LLM Applications 2025: https://genai.owasp.org/llm-top-10/

@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     llm_mode: Literal["fake", "recorded", "live"] = "fake"  # ARCHITECTURE 10.1
 
     # Postgres: runtime role mc_app (RLS applies); migrations use mc_owner (DB_DESIGN section 3)
-    db_host: str = "localhost"
+    # 127.0.0.1, not localhost: on Windows "localhost" tries ::1 first and waits ~2 s per connection,
+    # because Compose publishes ports on 127.0.0.1 only
+    db_host: str = "127.0.0.1"
     db_port: int = 5432
     db_name: str = "moneycoach"
     mc_app_pw: SecretStr = SecretStr("")
@@ -31,6 +33,13 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://localhost:6379/0"
     kafka_bootstrap: str = "localhost:9092"
+
+    # Tracing (ADR-0006). Tests switch it off in tests/conftest.py; Compose points the exporter at Jaeger.
+    otel_enabled: bool = True
+    otel_exporter_otlp_endpoint: str = "http://localhost:4318"  # OTLP/HTTP; /v1/traces is appended
+
+    # Ed25519 key pairs made by `uv run task keys` (ADR-0008). Git-ignored; Compose mounts them read-only.
+    keys_dir: Path = _REPO_ROOT_ENV.parent / "keys"
 
     def _url(self, user: str, password: SecretStr) -> URL:
         return URL.create(
