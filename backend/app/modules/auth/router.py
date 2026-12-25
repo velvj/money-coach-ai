@@ -23,7 +23,8 @@ COOKIE_PATH = "/api/v1/auth"
 CSRF_HEADER = "X-Requested-With"
 CSRF_VALUE = "XMLHttpRequest"
 
-RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE)]
+# Not in the schema: the browser sends the httpOnly cookie by itself; no client code can or should pass it
+RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE, include_in_schema=False)]
 CsrfHeader = Annotated[str | None, Header(alias=CSRF_HEADER)]
 
 

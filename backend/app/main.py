@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 import structlog
 from fastapi import APIRouter, FastAPI
+from fastapi.routing import APIRoute
 
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
@@ -26,10 +27,17 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         provider.shutdown()  # flush the last spans to Jaeger
 
 
+def operation_id(route: APIRoute) -> str:
+    """The endpoint function's name, so the generated frontend hooks read `useLoginMutation`, not
+    `useLoginApiV1AuthLoginPostMutation`. Names must stay unique (tests/unit/test_openapi.py checks)."""
+    return route.name
+
+
 app = FastAPI(
     title="Money Coach API",
     version="0.1.0",
     lifespan=lifespan,
+    generate_unique_id_function=operation_id,
     # ADR-0006 uses the OpenTelemetry contrib instrumentation; FastAPI's own telemetry stays off
     telemetry={"tracing": False, "metrics": False, "logs": False},
 )
