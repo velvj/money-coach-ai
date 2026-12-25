@@ -6,7 +6,7 @@
 |---|---|
 | Status | v1.12 (notes for the owner's 2026-12-23 doc decisions, no schema change, section 17). v1.11 added UX review fixes: a guide-title check and notes. v1.10 added list paging indexes for PRD LR1–LR4. All fixes from three independent reviews and the confirmed `GAPS.md` items applied; design choices A–E decided by the owner (section 18). **Not yet executed against a real database** (section 13) |
 | Engine | PostgreSQL **18.7** + pgvector **1.0.0** (`pgvector/pgvector:1.0.0-pg18`), ADR-0005 amended 2026-12-23 (was 19.0; Azure Flexible Server documents 18) |
-| Skills applied | **Timescale/TigerData's official `design-postgres-tables`** (Apache-2.0; installed locally with 5 doc-verified corrections; compliance check in section 15); Supabase's official **`supabase-postgres-best-practices`** v1.1.1 (26 rules); Anthropic's `system-design` and `sql-queries`. No Anthropic skill is dedicated to database design |
+| Skills applied | **Timescale/TigerData's official `design-postgres-tables`** (Apache-2.0; installed locally with 5 doc-verified corrections; compliance check in section 15); Supabase's official **`supabase-postgres-best-practices`** v1.1.1 (26 rules) |
 | Evidence rule | Every rule cites the PRD/architecture requirement it serves or the skill rule / PostgreSQL doc it follows. Anything unverified is marked **Unverified** |
 
 ---
@@ -1181,8 +1181,6 @@ Storage and Redis are cleaned after commit, with retries (ARCHITECTURE §11). Ch
 - **Skills:**
   - Timescale/TigerData `design-postgres-tables` (Apache-2.0): https://github.com/timescale/pg-aiguide/blob/main/skills/design-postgres-tables/SKILL.md (installed locally with corrections)
   - Supabase `supabase-postgres-best-practices` v1.1.1: https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices
-  - Anthropic `system-design`: https://github.com/anthropics/knowledge-work-plugins/blob/main/engineering/skills/system-design/SKILL.md
-  - Anthropic `sql-queries`: https://github.com/anthropics/knowledge-work-plugins/blob/main/data/skills/sql-queries/SKILL.md
 - **PostgreSQL docs:**
   - schemas: https://www.postgresql.org/docs/current/ddl-schemas.html
   - constraints: https://www.postgresql.org/docs/current/ddl-constraints.html
