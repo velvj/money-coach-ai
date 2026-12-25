@@ -15,7 +15,7 @@ import tiles from '../assets/3d/tiles.webp'
 import tray from '../assets/3d/tray.webp'
 import users from '../assets/3d/users.webp'
 import { ErrorBoundary } from './ErrorBoundary'
-import { AdminRoute, Home, ProtectedRoute, UserRoute } from './guards'
+import { AdminRoute, GuestRoute, Home, ProtectedRoute, UserRoute } from './guards'
 import type { PageInfo } from './layout/Shell'
 import { NotFound } from './NotFound'
 import { PageLoading } from './PageLoading'
@@ -37,7 +37,13 @@ export const createRoutes = (): RouteObject[] => [
     ErrorBoundary,
     HydrateFallback: PageLoading,
     children: [
-      { path: 'login', lazy: { Component: async () => (await import('../features/auth/LoginPage')).LoginPage } },
+      {
+        Component: GuestRoute,
+        children: [
+          { path: 'signup', lazy: { Component: async () => (await import('../features/auth/SignupPage')).SignupPage } },
+          { path: 'login', lazy: { Component: async () => (await import('../features/auth/LoginPage')).LoginPage } },
+        ],
+      },
       { path: 'session-ended', Component: SessionEnded },
       { path: 'account-disabled', Component: AccountDisabled },
       {

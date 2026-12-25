@@ -1,6 +1,6 @@
 # Money Coach: Progress Tracker
 
-**Last updated: 2026-12-24** · Tracks [`BUILD_PLAN.md`](BUILD_PLAN.md) v2.1 brick by brick, from scratch to the Azure deploy.
+**Last updated: 2026-12-25** · Tracks [`BUILD_PLAN.md`](BUILD_PLAN.md) v2.1 brick by brick, from scratch to the Azure deploy.
 The plan says **what** each brick is and **when it is done**. This file says **where each brick stands**. If they disagree, the plan wins and this file is corrected.
 
 ---
@@ -28,7 +28,7 @@ The plan says **what** each brick is and **when it is done**. This file says **w
 ### 2.1 Overall
 | Part | Items | ✅ Completed | 🟡 Partial | ⛔ Blocked | ⬜ Yet to start | Done |
 |---|---|---|---|---|---|---|
-| **Phase 1: local v1.0** | 40 bricks | 8 | 3 | 0 | 29 | `██░░░░░░░░` **20 %** |
+| **Phase 1: local v1.0** | 40 bricks | 9 | 3 | 0 | 28 | `██░░░░░░░░` **22.5 %** |
 | **Phase 2: Azure** | 14 steps | 0 | 0 | 0 | 14 | `░░░░░░░░░░` **0 %** |
 
 "Done" counts ✅ only. Partial bricks are not counted until they are complete.
@@ -37,20 +37,20 @@ The plan says **what** each brick is and **when it is done**. This file says **w
 | Milestone | Bricks | ✅ | 🟡 | ⬜ | Base hours (PRD 15.1) | Status | The app can, when done |
 |---|---|---|---|---|---|---|---|
 | Stage 0: Ground | 0.1–0.7 (7) | 5 | 1 | 1 | ≈ 1.5 (plan) | 🟡 Partially completed | Run on PG 18, live in a public repo with CI |
-| **M1: Foundation** | 1.1–1.7 (7) | 3 | 2 | 2 | 19 | 🟡 Partially completed | Sign up, log in (user and admin), trace in Jaeger; every table exists, isolation proven |
+| **M1: Foundation** | 1.1–1.7 (7) | 4 | 2 | 1 | 19 | 🟡 Partially completed | Sign up, log in (user and admin), trace in Jaeger; every table exists, isolation proven |
 | M2: Core money app | 2.1–2.10 (10) | 0 | 0 | 10 | 21 | ⬜ Yet to start | Onboard, money sheet, two currencies, sample data, cached dashboard + fake AI explanation |
 | M3: Async pipeline | 3.1–3.5 (5) | 0 | 0 | 5 | 18.5 | ⬜ Yet to start | Background CSV import, auto-categorise, budget alerts, export; survives crashes and bad messages |
 | M4: AI layer | 4.1–4.7 (7) | 0 | 0 | 7 | 22 | ⬜ Yet to start | Coach with correct numbers and cited guides, confirm-click budgets, refuses advice, evals pass |
 | M5: Admin, CI, ship | 5.1–5.4 (4) | 0 | 0 | 4 | 8 | ⬜ Yet to start | Admin console, full CI, forgot password, reviewed, demo video, tag `v1.0` |
-| **Total** | **40** | **8** | **3** | **29** | **88.5** base · **≈ 115–120** with the plan's extras (BUILD_PLAN 5.5) | | ≈ 7–8 weeks at 4 h/day |
+| **Total** | **40** | **9** | **3** | **28** | **88.5** base · **≈ 115–120** with the plan's extras (BUILD_PLAN 5.5) | | ≈ 7–8 weeks at 4 h/day |
 
 ### 2.3 Where we are now
 | | |
 |---|---|
-| **Current brick** | **1.5 Frontend foundation**: built and tested locally on `feature/1.5-frontend`, waiting for your commit, push and PR. Then **1.6 Auth screens**, when you say start. 1.1 still waits for your explanation and D-01 |
-| **Branches on GitHub** | `main` = `6193ffe` · `dev` = `25b2a50` (PR #15 merged) · `feature/0-dependabot` = `0a38d3c` (no PR yet) · every brick branch deleted after merge |
-| **Last green CI** | `dev` push after PR #15, 2026-12-24 ([run 51599655468](https://github.com/velvj/money-coach-ai/actions/runs/51599655468)) |
-| **Open blockers** | 0 blocking a brick · 3 owner actions + 6 doc updates open (section 4) |
+| **Current brick** | **1.6 Auth screens**: built and tested on `feature/1.6-auth-screens`, waiting for your commit, PR and merge. 1.1 still waits for your explanation and D-01 |
+| **Branches on GitHub** | `main` = `749f6e9` · `dev` = `a0dc5ab` (PR #17 merged) · every brick branch deleted after merge |
+| **Last green CI** | `dev` push 2026-12-25 after PR #17 ([run 51752622417](https://github.com/velvj/money-coach-ai/actions/runs/51752622417)); `main` ([run 51751495338](https://github.com/velvj/money-coach-ai/actions/runs/51751495338)) |
+| **Open blockers** | 0 blocking a brick · 1 owner action + 6 doc updates open (section 4) |
 
 ---
 
@@ -62,16 +62,16 @@ In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number.
 |---|---|---|---|
 | 1 | ~~Finish 1.1: commit → push → PR → CI green → merge~~ ✅ done by you by hand (PR #12, 2026-12-24) | — | — |
 | 2 | 1.1 `[You]` part: explain one policy (`transactions_owner`) and one composite FK (`transactions_category_fkey`) in your own words | — | — |
-| 3 | Stage 0 owner actions: A-02 to A-04 (section 4) | ≈ 0.5 | — |
+| 3 | Stage 0 owner actions: A-04 (section 4) | ≈ 0.5 | — |
 | 4 | 0.1: write `docs/explain/F1.md` + one hand change in F1 | — | — |
 | 5 | ~~**1.2 Platform core**~~ ✅ merged by you by hand (PR #13, 2026-12-24) | ≈ 2 (*estimate*) | — |
 | 6 | ~~**1.3 Tracing + logs**~~ ✅ merged by you by hand (PR #14, 2026-12-24) | 2 | — |
 | 7 | ~~**1.4 Auth backend**~~ ✅ your JWT + rotation code, merged by you by hand (PR #15, 2026-12-24) | 4 + JWT keys | — |
-| 8 | 1.5 Frontend foundation | ≈ 3 (*estimate*) | 1.4 |
-| 9 | 1.6 Auth screens (S1, S2) | — | 1.5 |
+| 8 | ~~**1.5 Frontend foundation**~~ ✅ merged by you by hand (PR #16, 2026-12-25) | ≈ 3 (*estimate*) | 1.4 |
+| 9 | **1.6 Auth screens** (S1, S2): 🟡 built and tested; commit → PR → merge by you | — | 1.5 |
 | 10 | 1.7 Ops + seed 1 (F18 part 2, F17 step 1) → **M1 gate** → PR `dev` → `main` + tag `v0.1` | — | 1.6 |
 
-**M1 left:** 1.5 (≈ 3 h, *estimate*) plus 1.6 and 1.7, which have no estimate.
+**M1 left:** merging 1.6, then 1.7, which has no estimate, plus your 1.1 explanation.
 
 ---
 
@@ -80,8 +80,8 @@ In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number.
 | ID | Item | Type | Affects | Who | How to clear | Raised | Status |
 |---|---|---|---|---|---|---|---|
 | A-01 | Branch protection on `main` and `dev` | Owner action | 0.6 | You | Ruleset `protect-main-and-dev` (id 30406183), **Active** on both: no deletion, no force-push, PR required (0 approvals, conversations resolved, merge + squash), checks `backend` + `frontend` required with the branch up to date. Verified through the GitHub API | 2026-12-23 | ✅ Cleared 2026-12-24 |
-| A-02 | The Dependabot fix (`0a38d3c`: PRs go to `dev`, Python capped at 3.14.x, TypeScript at 6.0.x) is pushed but has **no PR**. Dependabot reads its config from `main` only, so the fix works only after it reaches `main` (at the M1 merge) | Owner action | 0.6 | You | Open PR `feature/0-dependabot` → `dev` on GitHub (the `gh` CLI is not installed); merge when CI is green | 2026-12-23 | Open |
-| A-03 | Dependabot PRs that break ADR-0005 are still open: **#6** TypeScript 7.1.2, **#10** Python 3.15.2-slim. The patch/minor PRs #2–#5 and #7–#9 target `main` | Owner action | 0.6 | You | Close #6 and #10. For #2–#5 and #7–#9, close them and let Dependabot re-open them against `dev` after A-02 reaches `main` | 2026-12-23 | Open |
+| A-02 | The Dependabot fix (`d0fd6a5`: PRs go to `dev`, Python capped at 3.14.x, TypeScript at 6.0.x) is merged into `dev` (PR #17, `a0dc5ab`). Dependabot reads its config from `main` only, so the fix works only after it reaches `main` (at the M1 merge) | Owner action | 0.6 | You | Open PR `feature/0-dependabot` → `dev` on GitHub (the `gh` CLI is not installed); merge when CI is green | 2026-12-23 | ✅ Cleared 2026-12-25; takes effect when `dev` reaches `main` (M1) |
+| A-03 | Dependabot PRs that break ADR-0005 are still open: **#6** TypeScript 7.1.2, **#10** Python 3.15.2-slim. The patch/minor PRs #2–#5 and #7–#9 target `main` | Owner action | 0.6 | You | Close #6 and #10. For #2–#5 and #7–#9, close them and let Dependabot re-open them against `dev` after A-02 reaches `main` | 2026-12-23 | ✅ Cleared 2026-12-25: all 9 closed, 0 PRs open |
 | A-04 | Secret push protection and CodeQL default setup are **not verified**: GitHub shows them only to the owner, and no CodeQL run is visible in Actions (2026-12-24) | Check | 0.6 | You | GitHub → Settings → Code security: turn on push protection and CodeQL default setup; then push a fake key in the GitHub secret format on a test branch to confirm it is blocked (0.6 "Done when") | 2026-12-24 | Open |
 | D-01 | DB_DESIGN §3.2, §4 heading and §11 still say "migration **0001**" creates the tables; after Q6 they are in **0002** | Doc update | 1.1 | Your OK | Edit the 3 lines in DB_DESIGN (v1.14) | 2026-12-24 | Open |
 | D-02 | PRD 15.1 still lists the old M2 order and not the new bricks (1.2, 1.5, 2.7, 2.8, 4.1) and their hours (BUILD_PLAN 11) | Doc update | M2 planning | Your OK | Edit PRD 15.1 | 2026-12-23 | Open |
@@ -90,7 +90,7 @@ In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number.
 | D-05 | Found in 1.4, choices the docs leave open, to write into ARCH 8 and 11: refresh cookie `mc_refresh` (Path `/api/v1/auth`); CSRF header `X-Requested-With: XMLHttpRequest`; problem types `email-taken` (409), `password-too-common` (422), `wrong-password` (422, not 401 so the client doesn't refresh); password max 128 characters; sign-up limit counts every attempt; a successful login clears neither login counter; `typ` is a claim; logout ends the whole session (family) | Doc update | 1.4 | Your OK | Edit ARCH 8 and 11 | 2026-12-24 | Open |
 | D-06 | Found in 1.5, to write into ARCH 3.3 and 9: new packages `@fontsource-variable/inter` 5.3.2, `@fontsource-variable/plus-jakarta-sans` 5.3.1, and for tests `jsdom` 31.3.0, `@testing-library/dom` 10.4.2, `@testing-library/user-event` 14.6.15; `uv run task openapi` writes `frontend/openapi.json` and `npm run codegen` builds the client from it (CI fails if either is out of date); refresh and logout are written by hand, not generated; `SUPPORT_EMAIL` in `.env` (SR4). **Design note:** Stitch shows a name ("Arjun") on the account button, but no name is stored anywhere, so it says "Account" / "Admin" with a person icon | Doc update | 1.5 | Your OK | Edit ARCH 3.3 and 9 | 2026-12-25 | Open |
 
-Nothing above stops the next brick (1.6). A-02 to A-04 must be closed before Stage 0 can be marked completed.
+Nothing above stops the next brick (1.7). A-04 must be closed before Stage 0 can be marked completed.
 
 ---
 
@@ -100,7 +100,7 @@ A milestone is completed only when its gate passes. Then `dev` → PR → `main`
 
 | Milestone | Gate (BUILD_PLAN) | Tag | Status |
 |---|---|---|---|
-| Stage 0 | PG 18 round-trip; repo with push protection, CodeQL, Dependabot, branch protection; first green CI | — | 🟡 Partially completed: A-02 to A-04 and 0.1 open |
+| Stage 0 | PG 18 round-trip; repo with push protection, CodeQL, Dependabot, branch protection; first green CI | — | 🟡 Partially completed: A-04 and 0.1 open |
 | M1 | Log in as a seeded user and as admin; `/ready` green; trace in Jaeger; `docker stats` recorded | `v0.1` | ⬜ Yet to start |
 | M2 | J1 + J2 in under 3 minutes with sample data (G1); `docker stats` recorded | `v0.2` | ⬜ Yet to start |
 | M3 | J3, J4, J6 in the browser; crash-recovery and DLQ demos; `docker stats` with Kafka busy | `v0.3` | ⬜ Yet to start |
@@ -117,22 +117,22 @@ A milestone is completed only when its gate passes. Then `dev` → PR → `main`
 | Brick | What | Status | Evidence / what is left | Done on |
 |---|---|---|---|---|
 | 0.1 | `[You]` `docs/explain/F1.md` + one hand change in F1 | ⬜ Yet to start | `docs/explain/` does not exist yet | — |
-| 0.2 | PostgreSQL 18 (`pgvector/pgvector:1.0.0-pg18`), migration round-trip | ✅ Completed | PG 18.7, `uuidv7()` works, up/down/up passed; in `6193ffe` | 2026-12-23 |
-| 0.3 | Drift fixes: MCP port 8100, `.gitignore` for Terraform, 0001 docstring | ✅ Completed | Stack healthy; in `6193ffe` | 2026-12-23 |
-| 0.4 | Doc updates: ADR-0005, ARCH 3.1 + 12.2, DB_DESIGN engine line | ✅ Completed | Owner OK; ARCH v1.13, DB_DESIGN v1.13; in `6193ffe` | 2026-12-23 |
-| 0.5 | First commit on `main` | ✅ Completed | `6193ffe` (74 files) | 2026-12-23 |
-| 0.6 | Public repo `velvj/money-coach-ai`: push protection, CodeQL, Dependabot, `main` + `dev`, branch protection | 🟡 Partially completed | Done: repo, `main` and `dev` pushed, Dependabot on, branch flow (PR #11), branch protection (A-01). Left: A-02, A-03, A-04 | — |
+| 0.2 | PostgreSQL 18 (`pgvector/pgvector:1.0.0-pg18`), migration round-trip | ✅ Completed | PG 18.7, `uuidv7()` works, up/down/up passed; in `749f6e9` | 2026-12-23 |
+| 0.3 | Drift fixes: MCP port 8100, `.gitignore` for Terraform, 0001 docstring | ✅ Completed | Stack healthy; in `749f6e9` | 2026-12-23 |
+| 0.4 | Doc updates: ADR-0005, ARCH 3.1 + 12.2, DB_DESIGN engine line | ✅ Completed | Owner OK; ARCH v1.13, DB_DESIGN v1.13; in `749f6e9` | 2026-12-23 |
+| 0.5 | First commit on `main` | ✅ Completed | `749f6e9` (74 files) | 2026-12-23 |
+| 0.6 | Public repo `velvj/money-coach-ai`: push protection, CodeQL, Dependabot, `main` + `dev`, branch protection | 🟡 Partially completed | Done: repo, `main` and `dev` pushed, Dependabot on, branch flow (PR #11), branch protection (A-01). Left: A-04 | — |
 | 0.7 | Minimal CI: least privilege, SHA-pinned actions, backend + frontend jobs | ✅ Completed | First green run [51337105887](https://github.com/velvj/money-coach-ai/actions/runs/51337105887); `dev` trigger added in PR #11 | 2026-12-23 |
 
 ### M1: Foundation (19 h base)
 | Brick | What | Hours | Status | Evidence / what is left | Done on |
 |---|---|---|---|---|---|
-| 1.1 | **Whole schema:** migration 0002, 29 tables, RLS on 18, definer functions, grants, role timeouts, models, DB tests | ≈ 5.5 | 🟡 Partially completed | **Done (2026-12-24):** merged into `dev` by PR #12 (`ea8b9ee`), CI green ([PR run 51534864693](https://github.com/velvj/money-coach-ai/actions/runs/51534864693)); 29 tables, 18 with forced RLS, 22 policies, 3 definer functions owned by `mc_definer`; role timeouts in `bootstrap.sql`; 29 models; **120 DB tests pass**, ruff + mypy clean; RLS switched off on one table made the tests fail (they catch leaks). **Left:** your explanation of one policy + one composite FK; D-01 | — |
-| 1.2 | Platform core: session sets `app.user_id`, cursor helper, `If-Match`, idempotency, `outbox.write()`, problem types, test fixtures | ≈ 2 *est* | ✅ Completed | Merged into `dev` by PR #13 (`9873687`), CI green ([PR run 51554535392](https://github.com/velvj/money-coach-ai/actions/runs/51554535392), [dev run 51554722831](https://github.com/velvj/money-coach-ai/actions/runs/51554722831)). `core/db.py` (`user_transaction`, `run_as`: busy DB retried once then 503), `core/pagination.py`, `core/concurrency.py` (`If-Match` 428/412/404), `core/idempotency.py` (Redis `idem:`, 400/422/409), `events/outbox.py` (bump-last enforced), `events/cloudevents.py`, 11 problem types, async test fixtures. 65 new tests, 186 pass; 5 deliberate breaks each made tests fail; a query with no `WHERE` returns only user A's rows. `greenlet` added (D-04 open for the docs) | 2026-12-24 |
-| 1.3 | Tracing + logs (F18 part 1): OpenTelemetry → Jaeger, redaction, `request_id` = trace ID | 2 | ✅ Completed | **Merged into `dev` by PR #14 (`8709f64`), CI green ([PR run 51565463762](https://github.com/velvj/money-coach-ai/actions/runs/51565463762), [dev run 51565644420](https://github.com/velvj/money-coach-ai/actions/runs/51565644420)).** `core/telemetry.py` (OTLP/HTTP → Jaeger; FastAPI, psycopg, redis, httpx; `/health` not traced; every URL query value masked), `core/request_id.py` (`request_id` = trace ID), `core/logging.py` (`trace_id`/`span_id` on every line; password/token/cookie/authorization/secret redacted), 500s now logged with the same `request_id`; worker and mcp set up too. **"Done when" met:** a test shows the log line, the error answer and the span share one trace ID; live, `GET /nope?email=…` answered `request_id` `934d619d…`, the same trace ID in Jaeger, with the URL as `?email=REDACTED`. **28 new tests; 214 pass**, ruff + mypy + pip-audit clean; 5 deliberate breaks each made tests fail. | 2026-12-24 |
-| 1.4 | Auth backend (F2): keys, security, **JWT + refresh rotation `[You]`**, deps, rate limits, common-password list, endpoints | 4 + keys | ✅ Completed | **Merged into `dev` by PR #15 (`25b2a50`), CI green ([PR run 51599431759](https://github.com/velvj/money-coach-ai/actions/runs/51599431759), [dev run 51599655468](https://github.com/velvj/money-coach-ai/actions/runs/51599655468)).** `uv run task keys` (Ed25519 access + mcp-context, never overwritten), `core/security.py` (Argon2 via pwdlib, timing-safe unknown email), `core/deps.py` (`get_current_user` + 60 s Redis active flag → 403 `account-disabled`, `require_user` 409 `onboarding-required`, `require_admin`), `core/ratelimit.py` (5/15 min email+IP, 20/15 min IP, 5/h sign-up), common-password list (Django's, BSD-3, `modules/auth/data/`), `/auth/signup·login·refresh·logout·password`, Compose key mounts (mcp gets only `mcp-context.pub`). **Proof:** with a reference version of your part, all **295 tests passed** (62 new auth tests covering every PRD F2 acceptance line except user A vs B transaction 404, which needs F5a; RLS already proves it at DB level); 7 deliberate breaks, 6 caught, 1 survived because login checks "disabled" twice on purpose; live run in Docker matched. **Your part (hand-written with a guide):** `core/tokens.py` and `modules/auth/rotation.py`; 27 + 7 spec tests pass, full suite **295 passed**, 7 of 7 deliberate breaks caught, live run in Docker matched. **Also fixed:** `.gitignore` `data/` → `/data/` (it hid the password list from Git; a clean copy now passes). | 2026-12-24 |
-| 1.5 | Frontend foundation: Stitch pages, 3D pictures, tokens, layouts, S20 states, `formatINR`, codegen, re-auth, lazy routes | ≈ 3 *est* | 🟡 Partially completed | **Built and tested locally 2026-12-25; left: commit, push, PR, CI.** Tokens, self-hosted fonts, 24 pictures (512 px WebP, 125 KB in total), user and admin shells with a phone drawer, 404 / 403 / error / session-ended / disabled pages, toasts, skeletons, busy / rate-limit / changed-elsewhere banners, `formatINR` + `formatDate`, `src/api/session.ts` (one refresh per browser: Web Locks + BroadcastChannel), 14 lazy routes with a placeholder until each screen's brick. **"Done when" met:** 404, 403 and error pages compared with their Stitch pages at 1440 and 375 px; **65 Vitest tests pass**, including `formatINR` and re-auth (5 parallel 401s → 1 refresh; 3 tabs never reuse a token). 10 deliberate breaks: 9 caught; the 10th (repeating a request as another user) is protected twice, and removing both protections is caught. Live against Docker: reload → silent sign-in on the same page, nothing in browser storage, log out → old cookie answers 401. Backend: 297 tests pass, ruff + mypy clean; npm audit 0. CI now also runs `npm test` and a codegen check. **Not live-checked:** a real admin login (`create-admin` is 1.7) | — |
-| 1.6 | Auth screens: S1 Sign up, S2 Log in | — | ⬜ Yet to start | — | — |
+| 1.1 | **Whole schema:** migration 0002, 29 tables, RLS on 18, definer functions, grants, role timeouts, models, DB tests | ≈ 5.5 | 🟡 Partially completed | **Done (2026-12-24):** merged into `dev` by PR #12 (`c5ce39a`), CI green ([PR run 51534864693](https://github.com/velvj/money-coach-ai/actions/runs/51534864693)); 29 tables, 18 with forced RLS, 22 policies, 3 definer functions owned by `mc_definer`; role timeouts in `bootstrap.sql`; 29 models; **120 DB tests pass**, ruff + mypy clean; RLS switched off on one table made the tests fail (they catch leaks). **Left:** your explanation of one policy + one composite FK; D-01 | — |
+| 1.2 | Platform core: session sets `app.user_id`, cursor helper, `If-Match`, idempotency, `outbox.write()`, problem types, test fixtures | ≈ 2 *est* | ✅ Completed | Merged into `dev` by PR #13 (`f240d16`), CI green ([PR run 51554535392](https://github.com/velvj/money-coach-ai/actions/runs/51554535392), [dev run 51554722831](https://github.com/velvj/money-coach-ai/actions/runs/51554722831)). `core/db.py` (`user_transaction`, `run_as`: busy DB retried once then 503), `core/pagination.py`, `core/concurrency.py` (`If-Match` 428/412/404), `core/idempotency.py` (Redis `idem:`, 400/422/409), `events/outbox.py` (bump-last enforced), `events/cloudevents.py`, 11 problem types, async test fixtures. 65 new tests, 186 pass; 5 deliberate breaks each made tests fail; a query with no `WHERE` returns only user A's rows. `greenlet` added (D-04 open for the docs) | 2026-12-24 |
+| 1.3 | Tracing + logs (F18 part 1): OpenTelemetry → Jaeger, redaction, `request_id` = trace ID | 2 | ✅ Completed | **Merged into `dev` by PR #14 (`695cb2b`), CI green ([PR run 51565463762](https://github.com/velvj/money-coach-ai/actions/runs/51565463762), [dev run 51565644420](https://github.com/velvj/money-coach-ai/actions/runs/51565644420)).** `core/telemetry.py` (OTLP/HTTP → Jaeger; FastAPI, psycopg, redis, httpx; `/health` not traced; every URL query value masked), `core/request_id.py` (`request_id` = trace ID), `core/logging.py` (`trace_id`/`span_id` on every line; password/token/cookie/authorization/secret redacted), 500s now logged with the same `request_id`; worker and mcp set up too. **"Done when" met:** a test shows the log line, the error answer and the span share one trace ID; live, `GET /nope?email=…` answered `request_id` `934d619d…`, the same trace ID in Jaeger, with the URL as `?email=REDACTED`. **28 new tests; 214 pass**, ruff + mypy + pip-audit clean; 5 deliberate breaks each made tests fail. | 2026-12-24 |
+| 1.4 | Auth backend (F2): keys, security, **JWT + refresh rotation `[You]`**, deps, rate limits, common-password list, endpoints | 4 + keys | ✅ Completed | **Merged into `dev` by PR #15 (`e4a27c7`), CI green ([PR run 51599431759](https://github.com/velvj/money-coach-ai/actions/runs/51599431759), [dev run 51599655468](https://github.com/velvj/money-coach-ai/actions/runs/51599655468)).** `uv run task keys` (Ed25519 access + mcp-context, never overwritten), `core/security.py` (Argon2 via pwdlib, timing-safe unknown email), `core/deps.py` (`get_current_user` + 60 s Redis active flag → 403 `account-disabled`, `require_user` 409 `onboarding-required`, `require_admin`), `core/ratelimit.py` (5/15 min email+IP, 20/15 min IP, 5/h sign-up), common-password list (Django's, BSD-3, `modules/auth/data/`), `/auth/signup·login·refresh·logout·password`, Compose key mounts (mcp gets only `mcp-context.pub`). **Proof:** with a reference version of your part, all **295 tests passed** (62 new auth tests covering every PRD F2 acceptance line except user A vs B transaction 404, which needs F5a; RLS already proves it at DB level); 7 deliberate breaks, 6 caught, 1 survived because login checks "disabled" twice on purpose; live run in Docker matched. **Your part (hand-written with a guide):** `core/tokens.py` and `modules/auth/rotation.py`; 27 + 7 spec tests pass, full suite **295 passed**, 7 of 7 deliberate breaks caught, live run in Docker matched. **Also fixed:** `.gitignore` `data/` → `/data/` (it hid the password list from Git; a clean copy now passes). | 2026-12-24 |
+| 1.5 | Frontend foundation: Stitch pages, 3D pictures, tokens, layouts, S20 states, `formatINR`, codegen, re-auth, lazy routes | ≈ 3 *est* | ✅ Completed | **Merged into `dev` by PR #16 (`73d294e`), CI green ([PR run 51745585717](https://github.com/velvj/money-coach-ai/actions/runs/51745585717), [dev run 51745994195](https://github.com/velvj/money-coach-ai/actions/runs/51745994195)).** Tokens, self-hosted fonts, 24 pictures (512 px WebP, 125 KB in total), user and admin shells with a phone drawer, 404 / 403 / error / session-ended / disabled pages, toasts, skeletons, busy / rate-limit / changed-elsewhere banners, `formatINR` + `formatDate`, `src/api/session.ts` (one refresh per browser: Web Locks + BroadcastChannel), 14 lazy routes with a placeholder until each screen's brick. **"Done when" met:** 404, 403 and error pages compared with their Stitch pages at 1440 and 375 px; **65 Vitest tests pass**, including `formatINR` and re-auth (5 parallel 401s → 1 refresh; 3 tabs never reuse a token). 10 deliberate breaks: 9 caught; the 10th (repeating a request as another user) is protected twice, and removing both protections is caught. Live against Docker: reload → silent sign-in on the same page, nothing in browser storage, log out → old cookie answers 401. Backend: 297 tests pass, ruff + mypy clean; npm audit 0. CI now also runs `npm test` and a codegen check. **Not live-checked:** a real admin login (`create-admin` is 1.7) | 2026-12-25 |
+| 1.6 | Auth screens: S1 Sign up, S2 Log in | — | 🟡 Partially completed | **Built and tested (2026-12-25), not merged yet.** S1 with strength hint and the "too common" message at the field, S2 with the one generic message, retry times (429), disabled + help line, busy. One guard opens the app after sign-up or login: the page asked for, or Users for an admin (BR-A10). **117 frontend tests** (52 new) and 297 backend tests pass; 13 deliberate breaks all caught (a 14th showed a line that did nothing; removed). **Live in Docker:** sign-up → dashboard, reload → silent refresh, log out, login → back to `/budgets?month=2026-12`, 6th sign-up and 6th wrong login → 429, taken email; both screens checked at 1440 and 375 px. **Not checked live:** a real admin login (needs `create-admin`, 1.7) and a really disabled account (needs 5.1); both have tests. **Different from Stitch, on purpose:** no "Forgot password?" link until its API exists (5.3); on phones S2 shows the app name once, in the S1 top bar; flat buttons | — |
 | 1.7 | Ops + seed 1: `/ready`, `create-admin`, seed step 1 → **M1 gate** | — | ⬜ Yet to start | — | — |
 
 ### M2: Core money app (21 h base)
@@ -141,7 +141,7 @@ A milestone is completed only when its gate passes. Then `dev` → PR → `main`
 | 2.1 | Seed for the pattern: onboarded test user, default templates, `extract_merchant()`, fingerprint | — | ⬜ Yet to start | — | — |
 | 2.2 | **F5a CRUD `[You]`**: create / edit / delete a transaction, base currency (**the backend pattern**) | part of F5 + hand-writing | ⬜ Yet to start | — | — |
 | 2.3 | F6 list API + **S6 Transactions screen `[You]`** (the frontend pattern) | 1.5 + hand-writing | ⬜ Yet to start | — | — |
-| 2.4 | F3 Onboarding + settings, delete account; S4, S14 | 2 | ⬜ Yet to start | — | — |
+| 2.4 | F3 Onboarding + settings, delete account; S4, S14 | 2 | ⬜ Yet to start | From 1.6: send a new account to S4 (until then sign-up opens the dashboard) | — |
 | 2.5 | F4 Templates + categories (archive, restore, merge); S12 | 4 | ⬜ Yet to start | — | — |
 | 2.6 | F5b FX + duplicates; **circuit breaker `[You]`**; S7 | 3 + 1.5 | ⬜ Yet to start | — | — |
 | 2.7 | Redis-down rules | — | ⬜ Yet to start | — | — |
@@ -174,7 +174,7 @@ A milestone is completed only when its gate passes. Then `dev` → PR → `main`
 |---|---|---|---|---|---|
 | 5.1 | F16 Admin console; S15–S19 | 2 | ⬜ Yet to start | — | — |
 | 5.2 | F19 Full CI: integration job, evals, Trivy, audits | 2 + 2 | ⬜ Yet to start | — | — |
-| 5.3 | F20 Forgot / reset password; S3 (first to cut if behind) | 0.5 | ⬜ Yet to start | — | — |
+| 5.3 | F20 Forgot / reset password; S3 (first to cut if behind) | 0.5 | ⬜ Yet to start | From 1.6: add the "Forgot password?" link to S2 | — |
 | 5.4 | Ship: review, NFRs, accessibility, README, demo video, tag `v1.0` → **M5 gate** | 10 + ≈ 4 | ⬜ Yet to start | — | — |
 
 ---
@@ -186,7 +186,7 @@ A feature is completed when all its bricks are, **and** its `docs/explain/F<n>.m
 | F | Feature | Bricks | Status | explain note |
 |---|---|---|---|---|
 | F1 | Project setup and skeleton | Stage 0 | 🟡 Partially completed (code done; explain note open) | ⬜ |
-| F2 | Sign up, login, roles, account security | 1.4, 1.6 | 🟡 Partially completed (backend done, screens in 1.6) | ⬜ |
+| F2 | Sign up, login, roles, account security | 1.4, 1.6 | 🟡 Partially completed (backend and screens built; 1.6 not merged) | ⬜ |
 | F3 | Onboarding and settings | 2.4 | ⬜ Yet to start | ⬜ |
 | F4 | Personal-finance templates | 2.5 | ⬜ Yet to start | ⬜ |
 | F5 | Manual entry with currency conversion | 2.2, 2.6 | ⬜ Yet to start | ⬜ |
@@ -214,8 +214,8 @@ The database for every feature already exists after Brick 1.1, but a feature's s
 
 | Screen | Brick | Status | Screen | Brick | Status |
 |---|---|---|---|---|---|
-| S1 Sign up | 1.6 | ⬜ | S11 Coach | 4.4, 4.5 | ⬜ |
-| S2 Log in | 1.6 | ⬜ | S12 Template editor | 2.5 | ⬜ |
+| S1 Sign up | 1.6 | 🟡 | S11 Coach | 4.4, 4.5 | ⬜ |
+| S2 Log in | 1.6 | 🟡 | S12 Template editor | 2.5 | ⬜ |
 | S3 Forgot / Reset | 5.3 | ⬜ | S13 Exports | 3.5 | ⬜ |
 | S4 Onboarding | 2.4 | ⬜ | S14 Settings | 2.4 (+3.5, 4.5) | ⬜ |
 | S5 Dashboard | 2.9 (+2.10, 3.4) | ⬜ | S15 Admin users | 5.1 | ⬜ |
@@ -223,7 +223,7 @@ The database for every feature already exists after Brick 1.1, but a feature's s
 | S7 Add / Edit | 2.6 | ⬜ | S17 Knowledge library | 5.1 | ⬜ |
 | S8 Import | 3.3 | ⬜ | S18 Usage + evals | 5.1 | ⬜ |
 | S9 Budgets | 3.4 | ⬜ | S19 Failed jobs | 5.1 | ⬜ |
-| S10 Notifications | 3.4 | ⬜ | S20 Shared states | 1.5 | 🟡 |
+| S10 Notifications | 3.4 | ⬜ | S20 Shared states | 1.5 | ✅ |
 
 Design: all 25 approved Stitch pages exist (checked 2026-12-23). A screen is ✅ when it matches its Stitch page at 1440 and 375 px with empty, loading and error states, and its BUILD_PLAN 7.2 fix is applied.
 
@@ -273,14 +273,17 @@ Phase 2 extras (BUILD_PLAN 10: Playwright, Prometheus, Sentry, Testcontainers, p
 ## 11. Change log
 | Date | Change |
 |---|---|
+| 2026-12-25 | Brick 1.6 built and tested locally (52 new tests, 117 frontend tests pass; sign-up, login and limits checked live in Docker); 🟡 until merged. Notes added to 2.4 and 5.3 |
+| 2026-12-25 | Commit messages tidied, so every commit ID changed (files, authors and dates are the same). The IDs in this file are the new ones; the older CI runs show the old ones |
+| 2026-12-25 | Brick 1.5 merged into `dev` by you by hand (PR #16, `73d294e`, CI green) → ✅. Phase 1 now 9 ✅ (22.5 %); M1 4 of 7. Plan, PRD and tracker tables simplified in the same PR |
 | 2026-12-25 | Brick 1.5 built and tested locally (65 frontend tests, live refresh and log out in Docker); 🟡 until merged. D-06 added |
-| 2026-12-24 | Brick 1.4 merged into `dev` by you by hand (PR #15, `25b2a50`, CI green) → ✅. Phase 1 now 8 ✅ (20 %); M1 3 of 7 |
+| 2026-12-24 | Brick 1.4 merged into `dev` by you by hand (PR #15, `e4a27c7`, CI green) → ✅. Phase 1 now 8 ✅ (20 %); M1 3 of 7 |
 | 2026-12-24 | Brick 1.4: owner's JWT and refresh-rotation code written and verified (295 tests); `.gitignore` fixed so the password list is committed; ready for the PR |
 | 2026-12-24 | Brick 1.4 started: pre-check ✅ (Django's password list, your choice); first parts built and tested; the hand-written JWT + rotation part is next. D-05 added |
-| 2026-12-24 | Brick 1.3 merged into `dev` by you by hand (PR #14, `8709f64`, CI green) → ✅. Phase 1 now 7 ✅ (17.5 %); M1 2 of 7 |
+| 2026-12-24 | Brick 1.3 merged into `dev` by you by hand (PR #14, `695cb2b`, CI green) → ✅. Phase 1 now 7 ✅ (17.5 %); M1 2 of 7 |
 | 2026-12-24 | Brick 1.3 built and tested locally (28 new tests, 214 pass; live trace in Jaeger matches `request_id`); 🟡 until merged. Pre-check "async psycopg spans" ✅. D-04 extended |
-| 2026-12-24 | Brick 1.2 merged into `dev` by you by hand (PR #13, `9873687`, CI green) → ✅. Phase 1 now 6 ✅ (15 %) |
+| 2026-12-24 | Brick 1.2 merged into `dev` by you by hand (PR #13, `f240d16`, CI green) → ✅. Phase 1 now 6 ✅ (15 %) |
 | 2026-12-24 | Brick 1.2 built and tested locally (65 new tests, 186 pass); 🟡 until merged. New doc item D-04 (greenlet + new core files) |
-| 2026-12-24 | Brick 1.1 merged into `dev` (PR #12, `ea8b9ee`, CI green); stays 🟡 until your explanation and D-01 are done |
+| 2026-12-24 | Brick 1.1 merged into `dev` (PR #12, `c5ce39a`, CI green); stays 🟡 until your explanation and D-01 are done |
 | 2026-12-24 | A-01 cleared: ruleset `protect-main-and-dev` active on `main` and `dev` (checked through the GitHub API) |
 | 2026-12-24 | Tracker created from BUILD_PLAN v2.1, with status checked against the repo, GitHub (branches, PRs, CI runs) and the local database. Brick 1.1 built and tested locally, not yet merged |

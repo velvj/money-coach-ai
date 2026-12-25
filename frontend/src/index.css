@@ -72,6 +72,11 @@
   mask-image: radial-gradient(circle, #000 60%, transparent 96%);
 }
 
+/* The big picture of the sign-up and login panel: no tile, so it fades into the panel itself */
+@utility panel-picture {
+  mask-image: radial-gradient(circle at 50% 52%, #000 34%, transparent 62%);
+}
+
 /* On navy surfaces a navy focus ring would be invisible */
 @utility focus-on-navy {
   &:focus-visible {

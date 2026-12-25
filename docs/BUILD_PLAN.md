@@ -91,7 +91,7 @@ Each item was checked in the docs or the code. The solution is built into the br
 | 0.2 | Compose + CI image → `pgvector/pgvector:1.0.0-pg18` (Q2); drop only the pg volume; bootstrap → `upgrade head` → `downgrade base` → `upgrade head` | Round-trip passes on 18; `SELECT uuidv7()` works |
 | 0.3 | Fix drift: MCP port 8100 in compose (ARCH 2.2, 10.3); `.gitignore` adds `*.tfstate*`, `.terraform/` (ADR-0010); update the `0001` docstring to "whole schema in 0002" (Q6) | Stack healthy |
 | 0.4 | Doc updates, each shown first: ADR-0005, ARCH 3.1, DB_DESIGN engine line (PG 18); ARCH 12.2 Kafka healthcheck (`nc -z`) | Owner OK |
-| 0.5 | First commit on `main` (owner's OK; done: `6193ffe`) | `git log` has 1 commit |
+| 0.5 | First commit on `main` (owner's OK; done: `749f6e9`) | `git log` has 1 commit |
 | 0.6 | Public repo **`velvj/money-coach-ai`** (owner's repo, 2026-12-23): push protection, CodeQL default setup, Dependabot (`uv`, `npm`, `github-actions`, `docker`) (ADR-0009); push `main`, create and push `dev`; branch protection on `main` and `dev` (PR + green CI required, no force-push) — every push with the owner's yes | A fake key in the GitHub secret format is blocked on push; `main` and `dev` exist on GitHub |
 | 0.7 | Minimal CI: least-privilege permissions, SHA-pinned actions; ruff → mypy → pytest with Postgres 18 + Redis service containers (bootstrap via `psql -v … -f db/bootstrap.sql`); frontend `npm ci` → typecheck → build | First green run |
 

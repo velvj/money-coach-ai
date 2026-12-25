@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 
+import { waitTime } from '../../lib/waitTime'
 import { buttonStyles } from './buttonStyles'
 import { Icon } from './Icon'
 import type { IconName } from './icons'
@@ -41,9 +42,7 @@ export function BusyBanner({ onRetry }: { onRetry: () => void }) {
 }
 
 function waitText(seconds: number): string {
-  if (seconds <= 0) return 'You can try again now.'
-  const [count, unit] = seconds < 60 ? [seconds, 'second'] : [Math.ceil(seconds / 60), 'minute']
-  return `Too many tries. Please wait ${count} ${unit}${count === 1 ? '' : 's'} and try again.`
+  return seconds <= 0 ? 'You can try again now.' : `Too many tries. Please wait ${waitTime(seconds)} and try again.`
 }
 
 /** 429. `retryAfter` = the problem's `retry_after` in seconds. Give it a new `key` for each new 429. */
