@@ -1,14 +1,21 @@
 import { Link } from 'react-router'
 
-// S20 403 page. The full design comes with the S20 screen work.
+import door from '../assets/3d/door.webp'
+import { buttonStyles } from '../components/ui/buttonStyles'
+import { StatusPage, useHomeLabel } from './StatusPage'
+
+// S20 403 (Stitch 9c702900)
 export function Forbidden() {
   return (
-    <main className="mx-auto max-w-xl p-8">
-      <h1 className="text-2xl font-semibold">You don't have access to this page</h1>
-      <p className="mt-2 text-navy-muted">It's for a different kind of account.</p>
-      <Link to="/" className="mt-6 inline-block font-medium text-navy underline">
-        Go to the start page
+    <StatusPage
+      picture={door}
+      code="Error 403"
+      title="You don't have access to this page"
+      text="This page is for a different kind of account."
+    >
+      <Link to="/" className={`mt-8 ${buttonStyles()}`}>
+        {useHomeLabel()}
       </Link>
-    </main>
+    </StatusPage>
   )
 }

@@ -26,3 +26,12 @@ ALTER ROLE mc_app      SET search_path = ext;     -- pgvector type and <=> resol
 ALTER ROLE mc_mcp      SET search_path = ext;
 ALTER ROLE mc_jobs     SET search_path = ext;
 ALTER ROLE mc_readonly SET search_path = ext;
+
+-- Role timeouts (DB_DESIGN 6.3): here, as the superuser, because mc_owner may not change other roles
+ALTER ROLE mc_app  SET idle_in_transaction_session_timeout = '30s';
+ALTER ROLE mc_app  SET statement_timeout = '10s';
+ALTER ROLE mc_app  SET lock_timeout = '3s';
+ALTER ROLE mc_mcp  SET statement_timeout = '5s';
+ALTER ROLE mc_mcp  SET idle_in_transaction_session_timeout = '30s';
+ALTER ROLE mc_jobs SET statement_timeout = '60s';
+ALTER ROLE mc_jobs SET idle_in_transaction_session_timeout = '60s';
