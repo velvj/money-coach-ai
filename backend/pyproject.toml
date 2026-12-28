@@ -5,7 +5,7 @@ description = "Money Coach API, worker and MCP server (Phase 1)"
 requires-python = ">=3.14,<3.15"
 # Versions pinned from ARCHITECTURE section 3.2. Packages arrive with the feature that needs them.
 dependencies = [
-    "fastapi==0.168.1",
+    "fastapi==0.168.4",
     "uvicorn==0.57.0",
     "uvloop==0.24.0; sys_platform != 'win32'",   # uvloop has no Windows build; the containers are Linux
     "httptools",
@@ -13,7 +13,7 @@ dependencies = [
     "pydantic-settings==2.16.4",
     "sqlalchemy[asyncio]==2.1.10",   # [asyncio] brings greenlet, which the async engine needs
     "alembic==1.20.1",
-    "psycopg[binary,pool]==3.3.10",
+    "psycopg[binary,pool]==3.3.11",
     "psycopg-pool==3.3.4",
     "redis==8.2.1",
     "aiokafka==0.15.0",
