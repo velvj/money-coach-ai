@@ -13,6 +13,9 @@ import pytest
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from aiokafka.admin import AIOKafkaAdminClient, NewTopic
 
+from app.core.readiness import ping_kafka
+from app.core.settings import get_settings
+
 pytestmark = pytest.mark.integration
 
 BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092")
@@ -94,3 +97,8 @@ async def test_aiokafka_with_kafka_4_4() -> None:
     # 5. Resume: only the new messages arrive, because the group's committed offsets were kept.
     resumed = await _consume(topic, group, expected=2)
     assert sorted(int(h["ce_id"]) for _, _, h in resumed) == [4, 5]
+
+
+async def test_ready_check_reaches_the_broker() -> None:
+    """The Kafka part of `GET /ready` (PRD F18) against the real broker."""
+    assert await ping_kafka(get_settings().kafka_bootstrap)

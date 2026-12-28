@@ -81,3 +81,7 @@ ignore = ["S101"]   # assert is fine in tests
 python_version = "3.14"
 strict = true
 packages = ["app", "worker", "mcp_server"]
+
+[[tool.mypy.overrides]]
+module = "aiokafka.*"   # ships no type information
+ignore_missing_imports = true

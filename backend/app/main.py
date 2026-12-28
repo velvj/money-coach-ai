@@ -7,8 +7,10 @@ import structlog
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 
+from app.core.deps import RedisDep, SessionMakerDep
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging
+from app.core.readiness import Readiness, check_readiness
 from app.core.request_id import install_request_id
 from app.core.settings import get_settings
 from app.core.telemetry import instrument_fastapi, setup_telemetry
@@ -54,5 +56,11 @@ if provider is not None:
 
 @app.get("/health", tags=["ops"])
 async def health() -> dict[str, str]:
-    """Liveness only: the process is up (PRD F1). Readiness of Postgres, Redis and Kafka is /ready (F18)."""
+    """Liveness only: the process is up (PRD F1). Compose's health check calls this one."""
     return {"status": "ok"}
+
+
+@app.get("/ready", tags=["ops"])
+async def ready(maker: SessionMakerDep, redis: RedisDep) -> Readiness:
+    """200 when Postgres, Redis and Kafka answer, else 503; also reports the outbox backlog (PRD F18)."""
+    return await check_readiness(maker, redis, settings.kafka_bootstrap)

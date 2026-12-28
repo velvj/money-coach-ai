@@ -59,6 +59,14 @@ def session_ended() -> ProblemError:
     return ProblemError(401, detail=SESSION_ENDED)
 
 
+def email_taken_or(exc: IntegrityError) -> Exception:
+    """RLS hides other users' rows, so "taken" can only come from the unique index (DB_DESIGN 5.3)."""
+    constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+    if constraint == "users_email_lower_key":
+        return ProblemError(409, ProblemType.EMAIL_TAKEN, EMAIL_TAKEN)
+    return exc
+
+
 async def signup(
     maker: async_sessionmaker[AsyncSession], redis: Redis, *, email: str, password: str, ip: str
 ) -> IssuedSession:
@@ -74,12 +82,26 @@ async def signup(
     try:
         refresh = await run_as(Actor(user_id), work, sessionmaker=maker)
     except IntegrityError as exc:
-        # RLS hides other users' rows, so "taken" can only come from the unique index (DB_DESIGN 5.3)
-        if getattr(getattr(exc.orig, "diag", None), "constraint_name", None) == "users_email_lower_key":
-            raise ProblemError(409, ProblemType.EMAIL_TAKEN, EMAIL_TAKEN) from None
-        raise
+        raise email_taken_or(exc) from None
     log.info("auth.signup", user_id=str(user_id))
     return _session(user_id, "user", refresh)
+
+
+async def create_admin(maker: async_sessionmaker[AsyncSession], *, email: str, password: str) -> uuid.UUID:
+    """BR-A9, for the command line only: no endpoint calls this. An existing account is never turned into an
+    admin, because an admin has no money data (BR-A10)."""
+    check_new_password(password)  # BR-A1
+    password_hash = await hash_password(password)
+    user_id = uuid.uuid7()
+
+    async def work(session: AsyncSession) -> None:
+        await repository.insert_user(session, user_id, email, password_hash, role="admin")
+
+    try:
+        await run_as(Actor(user_id, "admin"), work, sessionmaker=maker)
+    except IntegrityError as exc:
+        raise email_taken_or(exc) from None
+    return user_id
 
 
 async def login(

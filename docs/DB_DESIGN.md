@@ -1,6 +1,6 @@
 # Money Coach: Database Design (PostgreSQL)
 
-**Phase 1 · v1.13 · 2026-12-23** · Physical design for [`PRD.md`](PRD.md) v1.13 and [`ARCHITECTURE.md`](ARCHITECTURE.md) v1.12. Decisions in [ADR-0011](decisions/0011-database-isolation-rls-roles.md) and [ADR-0012](decisions/0012-database-conventions.md). v1.1 and v1.2 apply two independent database reviews; v1.3 applies the confirmed items of the pre-build gap review in `GAPS.md` (section 17).
+**Phase 1 · v1.14 · 2026-12-28** · Physical design for [`PRD.md`](PRD.md) v1.13 and [`ARCHITECTURE.md`](ARCHITECTURE.md) v1.12. Decisions in [ADR-0011](decisions/0011-database-isolation-rls-roles.md) and [ADR-0012](decisions/0012-database-conventions.md). v1.1 and v1.2 apply two independent database reviews; v1.3 applies the confirmed items of the pre-build gap review in `GAPS.md` (section 17).
 
 | | |
 |---|---|
@@ -127,7 +127,7 @@ Global (not user-owned) tables: `money.fx_rates`, `ai.knowledge_docs`, `ai.doc_c
 
 ---
 
-## 4. Tables (DDL, Alembic migration 0001 as `mc_owner`)
+## 4. Tables (DDL, Alembic migration 0002 as `mc_owner`)
 
 ### 4.1 `auth`
 ```sql
@@ -1053,8 +1053,8 @@ Storage and Redis are cleaned after commit, with retries (ARCHITECTURE §11). Ch
 ---
 
 ## 11. Migrations (Alembic)
-- **Bootstrap first (section 3.1):** roles, the database and the extension, created once as the superuser. **Migration 0001** creates schemas (except `ext` and `ops`), grants, tables, indexes, policies and functions, as `mc_owner`.
-- **Multi-schema:** `include_schemas=True`; the version table is `ops.alembic_version` (hidden from runtime roles). Schema `ops` comes from bootstrap, because Alembic creates its version table before running any migration ([Alembic `MigrationContext.run_migrations`](https://github.com/sqlalchemy/alembic/blob/main/alembic/runtime/migration.py)); 0001's downgrade never drops `ops`, but it does drop the four tables it created there (`outbox`, `processed_messages`, `dead_letters`, `audit_log`), otherwise the next `upgrade` would fail with "already exists".
+- **Bootstrap first (section 3.1):** roles, the database and the extension, created once as the superuser. **Migration 0001** creates the schemas (except `ext` and `ops`) and closes new functions to `PUBLIC` (section 3.2). **Migration 0002** creates everything in them: tables, indexes, policies, functions and grants (sections 4 to 6). Both run as `mc_owner`.
+- **Multi-schema:** `include_schemas=True`; the version table is `ops.alembic_version` (hidden from runtime roles). Schema `ops` comes from bootstrap, because Alembic creates its version table before running any migration ([Alembic `MigrationContext.run_migrations`](https://github.com/sqlalchemy/alembic/blob/main/alembic/runtime/migration.py)); no downgrade ever drops `ops`, but 0002's does drop the four tables it created there (`outbox`, `processed_messages`, `dead_letters`, `audit_log`), otherwise the next `upgrade` would fail with "already exists".
 - **Changing definer functions later:** `CREATE OR REPLACE`/`DROP` work as `mc_owner`, which inherits `mc_definer`'s owner rights (bootstrap `INHERIT TRUE`).
 - **Constraint names:** SQLAlchemy `naming_convention` keeps them stable.
 - **Safe migration rules:**
@@ -1257,6 +1257,7 @@ Storage and Redis are cleaned after commit, with retries (ARCHITECTURE §11). Ch
 - **v1.4 (2026-12-17):** reranking needs 20 search results instead of 5 (section 7), and chat summaries live in the existing checkpoint tables (section 8). No table, role or grant changed.
 - **v1.5 (2026-12-17):** one new table, `ai.user_memories`, for memory across chats (BR-G11, owner's choice). It follows the existing rules: owner policy, FORCE RLS, cascade on account deletion, indexed foreign key. Nothing else in the schema changed. Now 29 own tables, 18 under RLS, 33 foreign keys.
 - **v1.6 (2026-12-17):** final pre-build review. Category locks, guarded re-categorise, fingerprint rules for corrected entries, checks before the database limits, role settings placed in bootstrap (sections 3, 6, 7, 8). No table, column, policy or grant changed.
+- **v1.14 (2026-12-28):** migration numbers corrected to match the code: the tables come in **0002**, not 0001 (section 4 heading, section 11). No table, column, policy or grant changed.
 - **v1.13 (2026-12-23):** engine moved from PostgreSQL 19.0 to **18.7** (ADR-0005 amendment, owner's choice for Azure parity). Nothing in this design needs 19: `uuidv7()` and every other feature used here exist in 18. No table, column, policy or grant changed. Checked on 18.7: bootstrap and the 0001 round-trip.
 - **v1.12 (2026-12-23):** notes only, for the doc decisions the owner settled that day (PRD v1.13, ARCHITECTURE v1.12). No new table, column, check or index. `GET /me`'s `has_transactions` (PRD BR-D5) is one `EXISTS` query that uses the existing `transactions_cursor_idx`, which starts with `user_id`. Notes on `templates.kind` (a copy keeps its kind; blank = `custom`) and `eval_runs.mode` (recorded runs are saved too). The name limits that PRD BR-T13 and BR-G4 now state (template 1–80, category 1–60, chat title 1–120) were already checks here.
 - **v1.11 (2026-12-21):** UX review fixes, each decided by the owner (PRD v1.11). One new check, `knowledge_docs_title_chk` (title 1–120 characters). Notes only for the rest: archive ends the budget and restore rules (section 4.2), custom-field limits, the per-metric `eval_runs.scores` shape, chat titles from the first message, and the S19 job-ID search. No table, index, policy or grant changed.

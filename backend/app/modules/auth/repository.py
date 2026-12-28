@@ -74,12 +74,15 @@ async def lock_user(session: AsyncSession, user_id: uuid.UUID) -> LockedUser | N
     return LockedUser(*row) if row else None
 
 
-async def insert_user(session: AsyncSession, user_id: uuid.UUID, email: str, password_hash: str) -> None:
+async def insert_user(
+    session: AsyncSession, user_id: uuid.UUID, email: str, password_hash: str, *, role: str = "user"
+) -> None:
     """DB_DESIGN 5.3 sign-up: the ID is made in the app and `app.user_id` is set before this INSERT, because
-    the `users_signup` policy checks `id = current user`. The same transaction adds the data-version row."""
+    the `users_signup` policy checks `id = current user`; only an admin session may write the role `admin`.
+    The same transaction adds the data-version row."""
     await session.execute(
-        text("INSERT INTO auth.users (id, email, password_hash) VALUES (:id, :email, :ph)"),
-        {"id": user_id, "email": email, "ph": password_hash},
+        text("INSERT INTO auth.users (id, email, password_hash, role) VALUES (:id, :email, :ph, :role)"),
+        {"id": user_id, "email": email, "ph": password_hash, "role": role},
     )
     await session.execute(text("INSERT INTO money.data_versions (user_id) VALUES (:id)"), {"id": user_id})
 

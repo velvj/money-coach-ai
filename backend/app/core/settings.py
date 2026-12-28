@@ -31,8 +31,9 @@ class Settings(BaseSettings):
     mc_app_pw: SecretStr = SecretStr("")
     mc_owner_pw: SecretStr = SecretStr("")
 
-    redis_url: str = "redis://localhost:6379/0"
-    kafka_bootstrap: str = "localhost:9092"
+    # 127.0.0.1 for the same reason as db_host
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    kafka_bootstrap: str = "127.0.0.1:9092"
 
     # Tracing (ADR-0006). Tests switch it off in tests/conftest.py; Compose points the exporter at Jaeger.
     otel_enabled: bool = True

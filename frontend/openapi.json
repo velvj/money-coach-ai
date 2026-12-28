@@ -220,7 +220,7 @@
           "ops"
         ],
         "summary": "Health",
-        "description": "Liveness only: the process is up (PRD F1). Readiness of Postgres, Redis and Kafka is /ready (F18).",
+        "description": "Liveness only: the process is up (PRD F1). Compose's health check calls this one.",
         "operationId": "health",
         "responses": {
           "200": {
@@ -233,6 +233,28 @@
                   },
                   "type": "object",
                   "title": "Response Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "ops"
+        ],
+        "summary": "Ready",
+        "description": "200 when Postgres, Redis and Kafka answer, else 503; also reports the outbox backlog (PRD F18).",
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
                 }
               }
             }
@@ -278,6 +300,31 @@
         ],
         "title": "LoginIn"
       },
+      "OutboxBacklog": {
+        "properties": {
+          "unpublished": {
+            "type": "integer",
+            "title": "Unpublished"
+          },
+          "oldest_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unpublished",
+          "oldest_seconds"
+        ],
+        "title": "OutboxBacklog"
+      },
       "PasswordChangeIn": {
         "properties": {
           "current_password": {
@@ -299,6 +346,43 @@
           "new_password"
         ],
         "title": "PasswordChangeIn"
+      },
+      "Readiness": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ready",
+            "title": "Status",
+            "default": "ready"
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "down"
+              ]
+            },
+            "type": "object",
+            "title": "Checks"
+          },
+          "outbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutboxBacklog"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "checks",
+          "outbox"
+        ],
+        "title": "Readiness"
       },
       "SignupIn": {
         "properties": {
