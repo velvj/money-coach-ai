@@ -15,8 +15,7 @@ import pytest
 from fastapi import APIRouter, FastAPI
 from httpx import ASGITransport, AsyncClient, Response
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.pool import NullPool
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.db import Actor, get_sessionmaker
 from app.core.deps import AdminDep, CurrentUser, UserDep, active_flag_key
@@ -24,7 +23,6 @@ from app.core.errors import PROBLEM_JSON, install_error_handlers
 from app.core.redis import get_redis
 from app.core.request_id import install_request_id
 from app.core.security import hash_password
-from app.core.settings import get_settings
 from app.modules.auth.router import COOKIE_PATH, REFRESH_COOKIE
 from app.modules.auth.router import router as auth_router
 from tests.db.conftest import connect
@@ -35,20 +33,6 @@ CSRF = {"X-Requested-With": "XMLHttpRequest"}
 
 
 # --- fixtures --------------------------------------------------------------------------------------------
-
-
-@pytest.fixture
-async def maker() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
-    engine = create_async_engine(get_settings().database_url, poolclass=NullPool, hide_parameters=True)
-    yield async_sessionmaker(engine, expire_on_commit=False)
-    await engine.dispose()
-
-
-@pytest.fixture
-async def redis() -> AsyncIterator[Redis]:
-    client = Redis.from_url(get_settings().redis_url, decode_responses=True)
-    yield client
-    await client.aclose()
 
 
 @pytest.fixture
