@@ -79,9 +79,9 @@ def test_mcp_sees_only_own_rows(users: tuple[SeededUser, SeededUser], table: str
 
 @pytest.mark.parametrize(("table", "column"), RLS_TABLES, ids=TABLE_IDS)
 def test_no_user_set_sees_nothing(users: tuple[SeededUser, SeededUser], table: str, column: str) -> None:
-    """Fail closed: a transaction that never set app.user_id gets 0 rows."""
+    """Fail closed: a transaction that never set app.user_id gets nobody's rows."""
     with as_user("mc_app", None) as conn:
-        assert _owners(conn, table, column) == []
+        assert set(_owners(conn, table, column)) <= {None}  # templates: the admin defaults, as above
 
 
 def test_set_config_outside_a_transaction_does_not_stick(users: tuple[SeededUser, SeededUser]) -> None:

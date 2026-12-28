@@ -21,7 +21,8 @@ from app.core.db import get_engine, get_sessionmaker
 from app.core.errors import ProblemError
 from app.modules.auth import service
 from app.modules.auth.schemas import SignupIn
-from app.modules.seed.users import SEED_USERS, missing_users, seed_users
+from app.modules.seed.templates import SEED_TEMPLATES, seed_templates
+from app.modules.seed.users import SEED_USERS, missing_users, onboard_seed_user, seed_users
 
 
 class CommandError(Exception):
@@ -53,7 +54,7 @@ async def create_admin(email: str) -> None:
 
 
 async def seed() -> None:
-    """Safe to run again: accounts that exist are left as they are, password included."""
+    """Safe to run again: what exists is left as it is, passwords and edited templates included."""
     maker = get_sessionmaker()
     missing = await missing_users(maker, SEED_USERS)
     if missing:
@@ -64,6 +65,12 @@ async def seed() -> None:
         await seed_users(maker, missing, password)
     for user in SEED_USERS:
         print("created" if user in missing else "already there", user.role, user.email)
+    added = await seed_templates(maker, SEED_USERS[0].id, SEED_TEMPLATES)
+    for template in SEED_TEMPLATES:
+        print("created" if template in added else "already there", "template", template.name)
+    for user in SEED_USERS:
+        if await onboard_seed_user(maker, user):
+            print("set up", user.email, "with a template")
 
 
 async def _run(command: Coroutine[None, None, None]) -> None:
@@ -78,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     admin = commands.add_parser("create-admin", help="create an admin account (PRD BR-A9)")
     admin.add_argument("--email", required=True)
-    commands.add_parser("seed", help="create the admin and the test users (PRD F17, step 1)")
+    commands.add_parser("seed", help="create the admin, the test users and the default templates (PRD F17)")
     args = parser.parse_args(argv)
 
     # psycopg can't use Windows' default event loop (see tests/conftest.py)

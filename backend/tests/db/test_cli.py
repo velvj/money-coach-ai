@@ -4,7 +4,6 @@ The accounts here are throwaway ones: the real seeded accounts may exist in this
 """
 
 import asyncio
-import io
 import uuid
 from collections.abc import Iterator
 
@@ -12,10 +11,9 @@ import pytest
 
 from app import cli
 from app.core.security import verify_password
+from app.modules.seed.templates import SEED_TEMPLATES
 from app.modules.seed.users import SEED_USERS, SeedUser
-from tests.db.conftest import connect
-
-PASSWORD = "plum-kettle-orbit-41"  # noqa: S105 - test data
+from tests.db.conftest import PASSWORD, connect, type_in
 
 
 @pytest.fixture
@@ -25,19 +23,6 @@ def email() -> Iterator[str]:
     yield address
     with connect("mc_owner") as conn:
         conn.execute("DELETE FROM auth.users WHERE lower(email) = lower(%s)", (address,))
-
-
-@pytest.fixture
-def seeds(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[SeedUser, ...]]:
-    users = tuple(SeedUser(uuid.uuid7(), f"seed-{uuid.uuid4()}@test.local", user.role) for user in SEED_USERS)
-    monkeypatch.setattr(cli, "SEED_USERS", users)
-    yield users
-    with connect("mc_owner") as conn:
-        conn.execute("DELETE FROM auth.users WHERE email = ANY(%s)", ([user.email for user in users],))
-
-
-def type_in(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
-    monkeypatch.setattr("sys.stdin", io.StringIO(text))
 
 
 def account(email: str) -> tuple[uuid.UUID, str, str, bool, int] | None:
@@ -121,7 +106,7 @@ def test_seed_can_run_again_and_changes_nothing(
     type_in(monkeypatch, "another-password-9")
     assert cli.main(["seed"]) == 0
     assert [account(user.email) for user in seeds] == first
-    assert capsys.readouterr().out.count("already there") == len(seeds)
+    assert capsys.readouterr().out.count("already there") == len(seeds) + len(SEED_TEMPLATES)
 
 
 def test_seed_refuses_a_common_password(

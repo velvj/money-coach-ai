@@ -6,6 +6,7 @@ Rows are written as mc_owner (BYPASSRLS) and committed, because each role under 
 connection. Each run uses fresh uuid7 IDs, and the users are deleted at the end (everything else cascades).
 """
 
+import io
 import os
 import secrets
 import uuid
@@ -20,8 +21,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from app import cli
 from app.core.db import Actor, set_actor
 from app.core.settings import _REPO_ROOT_ENV, get_settings
+from app.modules.seed.templates import SEED_TEMPLATES
+from app.modules.seed.users import SEED_USERS, SeedUser
+from app.modules.templates.schemas import DefaultTemplate
+
+PASSWORD = "plum-kettle-orbit-41"  # noqa: S105 - test data
 
 
 class _RolePasswords(BaseSettings):
@@ -151,3 +158,40 @@ async def rolled_back(maker: async_sessionmaker[AsyncSession], actor: Actor) -> 
             yield session
         finally:
             await tx.rollback()
+
+
+# --- the seed command under throwaway IDs (Bricks 1.7, 2.1) ------------------------------------------
+
+
+def type_in(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO(text))
+
+
+@pytest.fixture
+def templates(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[DefaultTemplate, ...]]:
+    """The 3 defaults under throwaway IDs."""
+    copies = tuple(t.model_copy(update={"id": uuid.uuid7()}) for t in SEED_TEMPLATES)
+    monkeypatch.setattr(cli, "SEED_TEMPLATES", copies)
+    yield copies
+    with connect("mc_owner") as conn:
+        conn.execute("DELETE FROM money.templates WHERE id = ANY(%s)", ([t.id for t in copies],))
+
+
+@pytest.fixture
+def seeds(
+    monkeypatch: pytest.MonkeyPatch, templates: tuple[DefaultTemplate, ...]
+) -> Iterator[tuple[SeedUser, ...]]:
+    test_id = {real.id: copy.id for real, copy in zip(SEED_TEMPLATES, templates, strict=True)}
+    users = tuple(
+        SeedUser(
+            uuid.uuid7(),
+            f"seed-{uuid.uuid4()}@test.local",
+            user.role,
+            test_id[user.template_id] if user.template_id else None,
+        )
+        for user in SEED_USERS
+    )
+    monkeypatch.setattr(cli, "SEED_USERS", users)
+    yield users
+    with connect("mc_owner") as conn:
+        conn.execute("DELETE FROM auth.users WHERE email = ANY(%s)", ([user.email for user in users],))
