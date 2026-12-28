@@ -28,7 +28,7 @@ The plan says **what** each brick is and **when it is done**. This file says **w
 ### 2.1 Overall
 | Part | Items | ✅ Completed | 🟡 Partial | ⛔ Blocked | ⬜ Yet to start | Done |
 |---|---|---|---|---|---|---|
-| **Phase 1: local v1.0** | 40 bricks | 12 | 1 | 0 | 27 | `███░░░░░░░` **30 %** |
+| **Phase 1: local v1.0** | 40 bricks | 12 | 2 | 0 | 26 | `███░░░░░░░` **30 %** |
 | **Phase 2: Azure** | 14 steps | 0 | 0 | 0 | 14 | `░░░░░░░░░░` **0 %** |
 
 "Done" counts ✅ only. Partial bricks are not counted until they are complete.
@@ -38,19 +38,19 @@ The plan says **what** each brick is and **when it is done**. This file says **w
 |---|---|---|---|---|---|---|---|
 | Stage 0: Ground | 0.1–0.7 (7) | 5 | 1 | 1 | ≈ 1.5 (plan) | 🟡 Partially completed | Run on PG 18, live in a public repo with CI |
 | **M1: Foundation** | 1.1–1.7 (7) | 7 | 0 | 0 | 19 | ✅ Completed (`v0.1`, 2026-12-28) | Sign up, log in (user and admin), trace in Jaeger; every table exists, isolation proven |
-| M2: Core money app | 2.1–2.10 (10) | 0 | 0 | 10 | 21 | ⬜ Yet to start | Onboard, money sheet, two currencies, sample data, cached dashboard + fake AI explanation |
+| M2: Core money app | 2.1–2.10 (10) | 0 | 1 | 9 | 21 | 🟡 Started | Onboard, money sheet, two currencies, sample data, cached dashboard + fake AI explanation |
 | M3: Async pipeline | 3.1–3.5 (5) | 0 | 0 | 5 | 18.5 | ⬜ Yet to start | Background CSV import, auto-categorise, budget alerts, export; survives crashes and bad messages |
 | M4: AI layer | 4.1–4.7 (7) | 0 | 0 | 7 | 22 | ⬜ Yet to start | Coach with correct numbers and cited guides, confirm-click budgets, refuses advice, evals pass |
 | M5: Admin, CI, ship | 5.1–5.4 (4) | 0 | 0 | 4 | 8 | ⬜ Yet to start | Admin console, full CI, forgot password, reviewed, demo video, tag `v1.0` |
-| **Total** | **40** | **12** | **1** | **27** | **88.5** base · **≈ 115–120** with the plan's extras (BUILD_PLAN 5.5) | | ≈ 7–8 weeks at 4 h/day |
+| **Total** | **40** | **12** | **2** | **26** | **88.5** base · **≈ 115–120** with the plan's extras (BUILD_PLAN 5.5) | | ≈ 7–8 weeks at 4 h/day |
 
 ### 2.3 Where we are now
 | | |
 |---|---|
-| **Current brick** | None in progress. **M1 is released (`v0.1`)**. Next: 2.1, on your "start" |
-| **Branches on GitHub** | `main` = `2775e2e` (PR #20, tag `v0.1`) · `dev` = `dabcb5c` (PR #28, `main` synced back) · every brick branch deleted after merge |
-| **Last green CI** | `dev` push 2026-12-28 after PR #28 ([run 52263408705](https://github.com/velvj/money-coach-ai/actions/runs/52263408705)); `main` 2026-12-28 ([run 52262316049](https://github.com/velvj/money-coach-ai/actions/runs/52262316049)) |
-| **Open blockers** | 0 blocking a brick · 2 owner actions + 7 doc updates open (section 4) |
+| **Current brick** | **2.1 Seed for the pattern**: built and tested on `feature/2.1-seed-helpers`, waiting for your commit, PR and merge |
+| **Branches on GitHub** | `main` = `2775e2e` (PR #20, tag `v0.1`) · `dev` = `b1e6bcc` (PR #29) · every brick branch deleted after merge |
+| **Last green CI** | `dev` push 2026-12-28 after PR #29 ([run 52271063727](https://github.com/velvj/money-coach-ai/actions/runs/52271063727)); `main` 2026-12-28 ([run 52262316049](https://github.com/velvj/money-coach-ai/actions/runs/52262316049)) |
+| **Open blockers** | 0 blocking a brick · 1 owner action + 8 doc updates open (section 4) |
 
 ---
 
@@ -71,6 +71,8 @@ In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number.
 | 9 | ~~**1.6 Auth screens**~~ ✅ merged by you by hand (PR #18, 2026-12-25) | — | 1.5 |
 | 10 | ~~**1.7 Ops + seed 1**~~ ✅ merged by you by hand (PR #19, 2026-12-28) | — | 1.6 |
 | 11 | ~~**M1 release**~~ ✅ done by you by hand: PR #20, tag `v0.1`, sync PR #28 (2026-12-28) | — | 1.7 |
+| 12 | **2.1 Seed for the pattern**: 🟡 built and tested; commit → PR → merge by you | — | M1 |
+| 13 | **2.2 F5a CRUD**: add, edit and delete a transaction, written by you line by line | — | 2.1 |
 
 **M1 left:** nothing.
 
@@ -90,11 +92,12 @@ In build order. Hours are from BUILD_PLAN; "—" means the plan gives no number.
 | D-04 | Found while building: (1.2) ARCH 3.2 does not list `greenlet` 3.5.6, which SQLAlchemy's async engine needs (added through `sqlalchemy[asyncio]`); ARCH 4 does not list `core/pagination.py`, `core/concurrency.py`, `core/request_id.py`, `events/cloudevents.py` or the `/problems/<name>` problem-type format. (1.3) ARCH 3.2 pins OpenTelemetry 1.46.1 / 0.67b1, now 1.46.2 / 0.67b2 (patch bump, PyPI 2026-12-24); its "async psycopg **Unverified**" note can become verified; FastAPI 0.168 has native tracing, switched off because ADR-0006 chose the contrib instrumentation | Doc update | 1.2, 1.3 | Your OK | Edit ARCH 3.2, 4 and 8 | 2026-12-24 | Open |
 | D-05 | Found in 1.4, choices the docs leave open, to write into ARCH 8 and 11: refresh cookie `mc_refresh` (Path `/api/v1/auth`); CSRF header `X-Requested-With: XMLHttpRequest`; problem types `email-taken` (409), `password-too-common` (422), `wrong-password` (422, not 401 so the client doesn't refresh); password max 128 characters; sign-up limit counts every attempt; a successful login clears neither login counter; `typ` is a claim; logout ends the whole session (family) | Doc update | 1.4 | Your OK | Edit ARCH 8 and 11 | 2026-12-24 | Open |
 | D-06 | Found in 1.5, to write into ARCH 3.3 and 9: new packages `@fontsource-variable/inter` 5.3.2, `@fontsource-variable/plus-jakarta-sans` 5.3.1, and for tests `jsdom` 31.3.0, `@testing-library/dom` 10.4.2, `@testing-library/user-event` 14.6.15; `uv run task openapi` writes `frontend/openapi.json` and `npm run codegen` builds the client from it (CI fails if either is out of date); refresh and logout are written by hand, not generated; `SUPPORT_EMAIL` in `.env` (SR4). **Design note:** Stitch shows a name ("Arjun") on the account button, but no name is stored anywhere, so it says "Account" / "Admin" with a person icon | Doc update | 1.5 | Your OK | Edit ARCH 3.3 and 9 | 2026-12-25 | Open |
-| A-05 | Dependabot PRs #21–#27, taken in together on `feature/0-package-updates`: `fastapi` 0.168.4, `psycopg` 3.3.11, `@reduxjs/toolkit` 2.17.0, `react-redux` 9.3.3, `vite` 8.4.6, `@vitejs/plugin-react` 6.4.0, `msw` 3.0.13. No code change needed; 313 backend + 2 Kafka tests and 117 frontend tests pass, 0 known vulnerabilities, checked live in Docker (2026-12-28) | Owner decision | — | You | Merge the PR into `dev`; Dependabot then closes #21–#27 | 2026-12-28 | 🟡 Built and tested, not merged |
+| A-05 | Dependabot PRs #21–#27, taken in together on `feature/0-package-updates`: `fastapi` 0.168.4, `psycopg` 3.3.11, `@reduxjs/toolkit` 2.17.0, `react-redux` 9.3.3, `vite` 8.4.6, `@vitejs/plugin-react` 6.4.0, `msw` 3.0.13. No code change needed; 313 backend + 2 Kafka tests and 117 frontend tests pass, 0 known vulnerabilities, checked live in Docker (2026-12-28) | Owner decision | — | You | Done | 2026-12-28 | ✅ Cleared 2026-12-28: merged by you by hand (PR #29, `b1e6bcc`, CI green); Dependabot closed #21–#27, 0 PRs open |
+| D-09 | Found in 2.1, choices the docs leave open, to write into PRD MM4 and DB_DESIGN 4.2: the merchant key is the first **two** meaningful words, at most 60 characters (one word would mix BIG BASKET with BIG BAZAAR); words like "dinner" are dropped next to a name, so "Swiggy dinner" = `SWIGGY`, but an unlisted word stays ("Swiggy biryani" = `SWIGGY BIRYANI`); `default_categories` is a list of `{name, grp}` in editor order; a default can't use the names Uncategorised or Transfer; `sort_order` counts from 0 in each group; the seeded test user is Asha | Doc update | 2.1 | Your OK | Edit PRD MM4 and DB_DESIGN 4.2 | 2026-12-28 | Open |
 | D-08 | ARCH 3.2 and 3.3 (and the version in ADR-0003) still name the old versions of the A-05 packages | Doc update | A-05 | Your OK | Edit the version numbers | 2026-12-28 | Open |
 | D-07 | Found in 1.7, to write into ARCH 4 and 8: `/ready` answers 200 with `checks` and `outbox` (`unpublished`, `oldest_seconds`), or 503 in the normal error format with the same two fields; each check has 2 seconds; a backlog alone never makes it red. The seed asks for one password (the repo is public, so it holds no login) and creates `admin@`, `asha@` and `ravi@example.com` with fixed IDs | Doc update | 1.7 | Your OK | Edit ARCH 4 and 8 | 2026-12-28 | Open |
 
-Nothing above stops brick 2.1. A-04 must be closed before Stage 0 can be marked completed.
+Nothing above stops the merge of 2.1 or brick 2.2. A-04 must be closed before Stage 0 can be marked completed.
 
 ---
 
@@ -142,7 +145,7 @@ A milestone is completed only when its gate passes. Then `dev` → PR → `main`
 ### M2: Core money app (21 h base)
 | Brick | What | Hours | Status | Evidence / what is left | Done on |
 |---|---|---|---|---|---|
-| 2.1 | Seed for the pattern: onboarded test user, default templates, `extract_merchant()`, fingerprint | — | ⬜ Yet to start | — | — |
+| 2.1 | Seed for the pattern: onboarded test user, default templates, `extract_merchant()`, fingerprint | — | 🟡 Partially completed | **Built and tested (2026-12-28), not merged yet.** `extract_merchant()` (MM4) with 43 sample descriptions; `fingerprint()` (BR-I4: SHA-256, one value pinned so the recipe can't change by accident); template rules in Pydantic (BR-T11, BR-T13); `seed` adds the 3 default templates (fixed IDs, all with "Payment method") and sets up Asha: base INR and a copy of Salaried (18 categories with the 2 system ones); Ravi stays a new user. A second run changes nothing, admin edits included. **433 backend tests** (120 new) + 2 Kafka tests pass, ruff + mypy clean; 14 deliberate breaks: 13 caught, the 14th showed that two date samples were missing (added, now caught). An older RLS test wrongly expected no default templates to exist (fixed). Seed run live in Docker, twice | — |
 | 2.2 | **F5a CRUD `[You]`**: create / edit / delete a transaction, base currency (**the backend pattern**) | part of F5 + hand-writing | ⬜ Yet to start | — | — |
 | 2.3 | F6 list API + **S6 Transactions screen `[You]`** (the frontend pattern) | 1.5 + hand-writing | ⬜ Yet to start | — | — |
 | 2.4 | F3 Onboarding + settings, delete account; S4, S14 | 2 | ⬜ Yet to start | From 1.6: send a new account to S4 (until then sign-up opens the dashboard) | — |
@@ -205,7 +208,7 @@ A feature is completed when all its bricks are, **and** its `docs/explain/F<n>.m
 | F14 | AI guardrails | 4.6 | ⬜ Yet to start | ⬜ |
 | F15 | Evals | 4.1, 4.7 | ⬜ Yet to start | ⬜ |
 | F16 | Admin console | 5.1 | ⬜ Yet to start | ⬜ |
-| F17 | Synthetic data + "Load sample data" | 1.7, 2.1, 2.10 | 🟡 Partially completed (step 1: admin and test users) | ⬜ |
+| F17 | Synthetic data + "Load sample data" | 1.7, 2.1, 2.10 | 🟡 Partially completed (step 1: admin and test users; step 2a, templates, built in 2.1, not merged) | ⬜ |
 | F18 | Logging, health checks, LLM usage | 1.3, 1.7, 2.8 | 🟡 Partially completed (logs, traces, `/ready`; LLM usage comes in 2.8) | ⬜ |
 | F19 | Tests and CI | 0.7, 5.2 | 🟡 Partially completed (minimal CI done in 0.7) | ⬜ |
 | F20 | Forgot / reset password (P1) | 5.3 | ⬜ Yet to start | ⬜ |
@@ -277,6 +280,8 @@ Phase 2 extras (BUILD_PLAN 10: Playwright, Prometheus, Sentry, Testcontainers, p
 ## 11. Change log
 | Date | Change |
 |---|---|
+| 2026-12-28 | Brick 2.1 built and tested locally; 🟡 until merged. D-09 added |
+| 2026-12-28 | Package updates merged into `dev` by you by hand (PR #29, `b1e6bcc`, CI green); A-05 cleared |
 | 2026-12-28 | 7 package updates built and tested on one branch (A-05); 🟡 until merged. D-08 added |
 | 2026-12-28 | CodeQL and push protection turned on by you; the first CodeQL scan succeeded. A-04 has only the results check and the fake-key test left |
 | 2026-12-28 | **M1 released by you by hand:** PR #20 `dev` → `main` (`2775e2e`, CI green), tag `v0.1`, then PR #28 `main` → `dev` (`dabcb5c`). A-05 added for the 7 update PRs |
