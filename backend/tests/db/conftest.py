@@ -13,6 +13,7 @@ import uuid
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 import psycopg
 import pytest
@@ -195,3 +196,58 @@ def seeds(
     yield users
     with connect("mc_owner") as conn:
         conn.execute("DELETE FROM auth.users WHERE email = ANY(%s)", ([user.email for user in users],))
+
+
+# --- a user with a money sheet, for the money endpoints (Brick 2.2) ----------------------------------
+
+
+@dataclass(frozen=True)
+class Book:
+    """An onboarded user and the IDs of their categories, by name."""
+
+    user_id: uuid.UUID
+    categories: dict[str, uuid.UUID]
+
+
+_BOOK_CATEGORIES = (
+    ("Salary", "income", None),
+    ("Food", "expenses", None),
+    ("Shopping", "expenses", None),
+    ("SIP", "savings", None),
+    ("Uncategorised", "system", "uncategorised"),
+    ("Transfer", "system", "transfer"),
+)
+
+
+@contextmanager
+def new_book(*, currency: str = "INR", timezone: str = "Asia/Kolkata") -> Iterator[Book]:
+    """Also has "Old", an archived category, and "Clothes", which was merged into Shopping."""
+    uid, template = uuid.uuid7(), uuid.uuid7()
+    ids = {name: uuid.uuid7() for name in (*(c[0] for c in _BOOK_CATEGORIES), "Old", "Clothes")}
+    add_category = (
+        "INSERT INTO money.categories (id, user_id, template_id, name, grp, system_kind, archived_at,"
+        " merged_into_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+    )
+    with connect("mc_owner") as conn:
+        with conn.transaction():
+            conn.execute(
+                "INSERT INTO auth.users (id, email, password_hash, base_currency, timezone, onboarded_at)"
+                " VALUES (%s, %s, 'x', %s, %s, now())",
+                (uid, f"book-{uid}@test.local", currency, timezone),
+            )
+            conn.execute("INSERT INTO money.data_versions (user_id) VALUES (%s)", (uid,))
+            conn.execute(
+                "INSERT INTO money.templates (id, user_id, kind, name) VALUES (%s, %s, 'custom', 'Mine')",
+                (template, uid),
+            )
+            for name, grp, system_kind in _BOOK_CATEGORIES:
+                conn.execute(add_category, (ids[name], uid, template, name, grp, system_kind, None, None))
+            long_ago = datetime(2026, 1, 1, tzinfo=UTC)
+            conn.execute(add_category, (ids["Old"], uid, template, "Old", "expenses", None, long_ago, None))
+            merged = (ids["Clothes"], uid, template, "Clothes", "expenses", None, long_ago, ids["Shopping"])
+            conn.execute(add_category, merged)
+        try:
+            yield Book(uid, ids)
+        finally:
+            conn.execute("DELETE FROM ops.outbox WHERE msg_key = %s", (str(uid),))
+            conn.execute("DELETE FROM auth.users WHERE id = %s", (uid,))
