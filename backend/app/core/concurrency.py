@@ -63,7 +63,8 @@ async def update_if_version[M](
         .where(m.id == row_id, m.row_version == expected)
         .values(**values, row_version=m.row_version + 1)
         .returning(m)
-        .execution_options(synchronize_session=False)
+        # populate_existing: if the session already read this row, it gets the new values too
+        .execution_options(synchronize_session=False, populate_existing=True)
     )
     row: M | None = (await session.execute(stmt)).scalar_one_or_none()
     if row is None:
